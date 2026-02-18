@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 14: AI Search — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Search comparison */
+    .search-vs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+      align-items: start;
+    }
+    @media (max-width: 600px) { .search-vs { grid-template-columns: 1fr; } }
+    .search-side {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+    }
+    .ss-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+    .ss-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.84rem;
+      color: #a3a3a3;
+      line-height: 1.55;
+      margin-bottom: 0.5rem;
+    }
+    .ss-dot { flex-shrink: 0; margin-top: 5px; width: 6px; height: 6px; border-radius: 50%; }
+
+    /* Tool cards */
+    .tool-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .search-tool-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .search-tool-card:hover { border-color: #3a3a3a; }
+    .stc-name { font-weight: 700; color: #f5f5f5; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .stc-sub { font-size: 0.72rem; color: #525252; margin-bottom: 0.65rem; }
+    .stc-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .stc-desc { font-size: 0.83rem; color: #a3a3a3; line-height: 1.6; margin-top: 0.5rem; }
+    .stc-best { font-size: 0.78rem; color: #a3e635; margin-top: 0.5rem; }
+
+    /* Interactive: Search Query Router */
+    .query-router {
+      background: #0f0f0f;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.75rem 0;
+    }
+    .qr-title { font-size: 0.95rem; font-weight: 700; color: #f5f5f5; margin-bottom: 0.35rem; }
+    .qr-sub { font-size: 0.82rem; color: #525252; margin-bottom: 1.25rem; }
+    .qr-input-wrap {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .qr-input {
+      flex: 1;
+      min-width: 200px;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      color: #f5f5f5;
+      font-size: 0.875rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    .qr-input:focus { border-color: #a3e635; }
+    .qr-input::placeholder { color: #525252; }
+    .qr-btn {
+      background: #a3e635;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 1.25rem;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
+    }
+    .qr-btn:hover { opacity: 0.85; }
+    .qr-examples {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .qr-example-pill {
+      background: #1c1c1c;
+      border: 1px solid #2a2a2a;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      color: #a3a3a3;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .qr-example-pill:hover { border-color: #a3e635; color: #f5f5f5; }
+    .qr-result {
+      background: #141414;
+      border: 1px solid #2a3a2a;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      display: none;
+    }
+    .qr-result.show { display: block; }
+    .qr-rec-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #525252; font-weight: 600; margin-bottom: 0.6rem; }
+    .qr-rec-tool { font-size: 1.05rem; font-weight: 700; color: #a3e635; margin-bottom: 0.35rem; }
+    .qr-rec-why { font-size: 0.84rem; color: #a3a3a3; line-height: 1.6; }
+    .qr-alt { font-size: 0.8rem; color: #525252; margin-top: 0.5rem; }
+
+    /* When to use table */
+    .use-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+    }
+    .use-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #525252;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .use-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #1c1c1c;
+      color: #a3a3a3;
+      line-height: 1.5;
+      vertical-align: top;
+    }
+    .use-table tr:last-child td { border-bottom: none; }
+    .use-table tr:hover td { background: #141414; }
+    .ai-win  { color: #a3e635; font-weight: 600; }
+    .trad-win { color: #60a5fa; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding-top: 56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 14 · Beginner · 15 min</p>
+      <h1 class="module-title">AI Search: Replacing Google?</h1>
+      <p class="module-intro">AI-native search doesn't return a page of links — it reads the web and gives you a synthesised answer with citations. For some queries this is transformational. For others, Google is still the right tool. Knowing which is which makes you faster at finding things.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div id="video-section" style="background:#0d0d0d; border-bottom: 1px solid #2a2a2a; padding: 2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "Perplexity AI review 2026" · "AI search vs Google"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <article class="prose" id="article">
+
+      <!-- ── SECTION 1 ── -->
+      <h2 id="s1">How AI Search Differs from Traditional Search</h2>
+      <p>Traditional search (Google, Bing) works as an index: it crawls the web, indexes pages, and when you search, returns a ranked list of links. You click through, read multiple pages, and synthesise the answer yourself.</p>
+
+      <p>AI-native search reads the web for you. It retrieves relevant sources in real time, synthesises the information across them, and returns a direct answer with citations. The web browsing happens invisibly; what you see is the conclusion.</p>
+
+      <div class="search-vs">
+        <div class="search-side">
+          <div class="ss-label" style="color:#60a5fa;">Traditional Search</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#60a5fa;"></div>Returns a ranked list of links</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#60a5fa;"></div>You do the reading and synthesis</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#60a5fa;"></div>Best for: finding a specific page</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#60a5fa;"></div>Excellent for shopping, local, navigation</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#60a5fa;"></div>Transparent: you see exactly what sources exist</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#60a5fa;"></div>No hallucination risk (it just returns links)</div>
+        </div>
+        <div class="search-side" style="border-color:#2a3a2a;">
+          <div class="ss-label" style="color:#a3e635;">AI-Native Search</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#a3e635;"></div>Returns a synthesised answer</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#a3e635;"></div>AI does the reading and synthesis</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#a3e635;"></div>Best for: research, comparison, explanation</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#a3e635;"></div>Weak for: transactional, local, navigational</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#a3e635;"></div>Cites sources — but read them, not just the summary</div>
+          <div class="ss-item"><div class="ss-dot" style="background:#a3e635;"></div>Can hallucinate when synthesising — verify key claims</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2 ── -->
+      <h2 id="s2">The AI Search Landscape in 2026</h2>
+      <p>Several tools now compete meaningfully in AI-native search. They differ in citation quality, depth, model used, and how much of the web they can access in real time.</p>
+
+      <div class="tool-card-grid">
+
+        <div class="search-tool-card">
+          <div class="stc-name">Perplexity AI</div>
+          <div class="stc-sub">Free · Pro ~$20/mo</div>
+          <span class="stc-tag" style="background:#1a2a1a; color:#a3e635;">Category Leader</span>
+          <span class="stc-tag" style="background:#1a1a2a; color:#60a5fa;">Real-time web</span>
+          <div class="stc-desc">Built from the ground up for search. Uses multiple models (GPT-5.2, Claude, Sonar) and real-time web retrieval. Returns answers with numbered inline citations — click any number to see the source. Pro adds image generation, file uploads, and deeper research mode ("Deep Research").</div>
+          <div class="stc-best">Best for: research, multi-source synthesis, academic topics</div>
+        </div>
+
+        <div class="search-tool-card">
+          <div class="stc-name">ChatGPT with Search</div>
+          <div class="stc-sub">Plus / Team / Enterprise</div>
+          <span class="stc-tag" style="background:#2a201a; color:#f59e0b;">GPT-5.2 powered</span>
+          <span class="stc-tag" style="background:#1a1a2a; color:#60a5fa;">Bing index</span>
+          <div class="stc-desc">GPT-5.2 can browse the web in real time (via Bing) when the question benefits from current information. Seamlessly integrated — it decides when to search. Good for conversational research where you want to ask follow-up questions naturally.</div>
+          <div class="stc-best">Best for: conversational research, current events follow-ups</div>
+        </div>
+
+        <div class="search-tool-card">
+          <div class="stc-name">Google with AI Overviews</div>
+          <div class="stc-sub">Free (Gemini-powered summaries)</div>
+          <span class="stc-tag" style="background:#1a2a1a; color:#a3e635;">Free</span>
+          <span class="stc-tag" style="background:#2a201a; color:#f59e0b;">Hybrid model</span>
+          <div class="stc-desc">Google's traditional search now shows AI-generated overviews at the top of results for many queries. Still shows traditional links below. Best of both worlds for simple queries — but Perplexity goes much deeper on research tasks. AI Overviews have had some high-profile hallucination issues.</div>
+          <div class="stc-best">Best for: quick lookups, local search, shopping — where links still matter</div>
+        </div>
+
+        <div class="search-tool-card">
+          <div class="stc-name">Claude with Web Search</div>
+          <div class="stc-sub">Claude.ai Pro · API</div>
+          <span class="stc-tag" style="background:#1a1a2a; color:#60a5fa;">Tool use</span>
+          <span class="stc-tag" style="background:#1a2a1a; color:#a3e635;">Long analysis</span>
+          <div class="stc-desc">Claude can browse the web when given the search tool. Particularly strong for long-form analysis — if you need to synthesise a topic across many sources and want a thorough, well-structured write-up rather than a quick answer.</div>
+          <div class="stc-best">Best for: deep-dive research where you want structured analysis</div>
+        </div>
+
+        <div class="search-tool-card">
+          <div class="stc-name">Gemini Deep Research</div>
+          <div class="stc-sub">Gemini Advanced — ~$20/mo via Google One</div>
+          <span class="stc-tag" style="background:#2a201a; color:#f59e0b;">Multi-step agent</span>
+          <div class="stc-desc">Gemini 3 Pro runs an extended research loop — searching, reading, synthesising over multiple steps — and produces a long-form report with citations. Takes several minutes but produces PhD-level research summaries. One of the most impressive research tools in 2026.</div>
+          <div class="stc-best">Best for: comprehensive research reports, literature reviews</div>
+        </div>
+
+        <div class="search-tool-card">
+          <div class="stc-name">You.com / Andi Search</div>
+          <div class="stc-sub">Free / Pro tiers</div>
+          <span class="stc-tag" style="background:#1a1a2a; color:#60a5fa;">Alternative engines</span>
+          <div class="stc-desc">Smaller AI search players. You.com offers a customisable AI search experience with apps. Andi focuses on a clean, ad-free conversational interface. Worth knowing about as alternatives, but Perplexity leads the category on research quality.</div>
+          <div class="stc-best">Best for: ad-free search, privacy-conscious users</div>
+        </div>
+
+      </div>
+
+      <!-- ── SECTION 3 — Interactive ── -->
+      <h2 id="s3">Search Router: What Tool Should I Use?</h2>
+      <p>Type a query (or tap an example) to see which search tool fits best and why.</p>
+
+      <div class="query-router">
+        <div class="qr-title">🔍 Search Query Router</div>
+        <div class="qr-sub">What are you searching for?</div>
+        <div class="qr-input-wrap">
+          <input class="qr-input" id="qr-input" placeholder='e.g. "best noise-cancelling headphones under $200"' />
+          <button class="qr-btn" onclick="routeQuery()">Route It →</button>
+        </div>
+        <div class="qr-examples">
+          <span class="qr-example-pill" onclick="fillAndRoute('What are the side effects of metformin?')">side effects of metformin</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('nearest coffee shop open now')">nearest coffee shop</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('Compare React vs Vue for a small team in 2026')">React vs Vue comparison</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('OpenAI vs Anthropic company strategy')">OpenAI vs Anthropic</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('best budget 4K TV to buy')">best 4K TV to buy</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('how does mRNA vaccine technology work')">how mRNA vaccines work</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('latest news about EU AI Act')">EU AI Act news</span>
+          <span class="qr-example-pill" onclick="fillAndRoute('github.com/vercel/next.js')">specific website URL</span>
+        </div>
+        <div class="qr-result" id="qr-result">
+          <div class="qr-rec-label">Recommended tool</div>
+          <div class="qr-rec-tool" id="qr-tool"></div>
+          <div class="qr-rec-why" id="qr-why"></div>
+          <div class="qr-alt" id="qr-alt"></div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4 ── -->
+      <h2 id="s4">When AI Search Is Better vs. When Google Still Wins</h2>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; overflow:hidden; margin:1.5rem 0;">
+        <table class="use-table">
+          <thead>
+            <tr>
+              <th>Query type</th>
+              <th>Winner</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#f5f5f5;">Research a complex topic</td>
+              <td><span class="ai-win">AI Search</span></td>
+              <td>Synthesises dozens of sources you'd otherwise have to read yourself</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Compare products or services</td>
+              <td><span class="ai-win">AI Search</span></td>
+              <td>Generates side-by-side analysis from reviews, specs, and expert opinion</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Understand a concept or how something works</td>
+              <td><span class="ai-win">AI Search</span></td>
+              <td>Explains in plain language, can follow up with clarifying questions</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Current events and news</td>
+              <td><span class="ai-win">AI Search</span></td>
+              <td>Perplexity and web-enabled LLMs access live sources (use web-connected models only)</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Find a specific website or page</td>
+              <td><span class="trad-win">Google</span></td>
+              <td>AI search will answer the question on that page; Google gets you <em>to</em> the page</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Shopping and price comparison</td>
+              <td><span class="trad-win">Google</span></td>
+              <td>Google Shopping, product listings, local inventory — AI search can't show you live prices</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Local search ("near me", maps)</td>
+              <td><span class="trad-win">Google</span></td>
+              <td>Google Maps integration, real-time hours and availability — AI has no real-time location data</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Navigational ("facebook login", "aws console")</td>
+              <td><span class="trad-win">Google</span></td>
+              <td>You want the link, not an explanation. Google gets you there instantly</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5;">Precise technical documentation</td>
+              <td><span class="trad-win">Google</span></td>
+              <td>Search "python dict methods site:docs.python.org" for authoritative, current docs — AI may cite outdated versions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <h2 id="s5">Evaluating AI Search Results</h2>
+      <p>AI search adds a synthesis layer — which means it also adds a potential error layer. The same verification habits from Module 12 apply here:</p>
+
+      <div style="display: grid; gap: 0.75rem; margin: 1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; flex-shrink:0; font-size:1rem; margin-top:2px;">1</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">Click through to sources</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Perplexity's numbered citations are clickable. For anything important, check the actual source — AI sometimes misrepresents what the source says, quotes out of context, or cites a source that doesn't support the claim.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; flex-shrink:0; font-size:1rem; margin-top:2px;">2</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">Check source quality, not just count</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Three citations from a Reddit thread and a personal blog are not the same as three citations from peer-reviewed journals or authoritative news organisations. Look at who's being cited, not just how many.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; flex-shrink:0; font-size:1rem; margin-top:2px;">3</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">Check the date on sources</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">AI search can cite old articles as if they're current. For fast-moving topics (AI itself, regulations, software versions), always check when the source was published. A 2022 article about "the latest LLMs" is not current information.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; flex-shrink:0; font-size:1rem; margin-top:2px;">4</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">Ask follow-up questions</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Unlike a search engine, AI search can engage in a conversation. "What's the counter-argument?" "Are there studies that contradict this?" "What did you leave out?" These follow-ups often reveal nuance the initial summary glossed over.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 6 ── -->
+      <h2 id="s6">The Bigger Picture: AI as Information Infrastructure</h2>
+      <p>Traditional search was about finding pages. AI search is about finding answers — and the gap between those two models is widening as AI systems get better at reading and synthesising the web.</p>
+
+      <p>The implications go beyond personal productivity. Traditional publishers depend on Google traffic. If AI search answers the question without sending users to the page, traffic drops — and with it, ad revenue. News organisations, niche blogs, and domain experts are all affected. This tension is one of the defining economic conflicts of the early AI era.</p>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-left:4px solid #60a5fa; border-radius:0 10px 10px 0; padding:1.1rem 1.5rem; margin:1.5rem 0;">
+        <div style="font-weight:700; color:#60a5fa; margin-bottom:0.4rem; font-size:0.88rem;">🔍 Go Deeper</div>
+        <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.65;">The "answer engine" shift raises questions about who creates original reporting and research if the traffic that funds it disappears. There are no easy answers here — but being aware of it helps you value primary sources and direct creator support appropriately.</div>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">The New Search Workflow</div>
+          <div class="callout-text">
+            <strong>Research question?</strong> Start with Perplexity or Gemini Deep Research. Read 2–3 sources behind the answer.<br>
+            <strong>Need a specific page or product?</strong> Still use Google. It finds the destination; AI explains what's at it.<br>
+            <strong>Complex topic requiring a report?</strong> Use Gemini Deep Research or Claude with web search for multi-source synthesis.<br>
+            <strong>Always:</strong> verify key claims against the cited sources, check publication dates, consider the quality of what's being cited.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">AI vs traditional search</a>
+          <a href="#s2">The tools in 2026</a>
+          <a href="#s3">Search router</a>
+          <a href="#s4">When each wins</a>
+          <a href="#s5">Evaluating results</a>
+          <a href="#s6">The bigger picture</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~15 min read<br>
+          🟢&nbsp; Beginner<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Tools Covered</div>
+        <div style="font-size:0.82rem; color:#a3a3a3; line-height:2;">
+          Perplexity AI<br>
+          ChatGPT with Search<br>
+          Google AI Overviews<br>
+          Claude with Web Search<br>
+          Gemini Deep Research<br>
+          You.com · Andi
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Prev / Next</div>
+        <a href="13-ethics-and-privacy.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; margin-bottom:0.5rem; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          ← Module 13: Ethics &amp; Privacy
+        </a>
+        <a href="15-rag-and-embeddings.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 15: RAG &amp; Embeddings →
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- /content-wrap -->
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="13-ethics-and-privacy.html" class="fnav-prev">← Module 13: Ethics &amp; Privacy</a>
+      <a href="15-rag-and-embeddings.html" class="fnav-next">Module 15: RAG &amp; Embeddings →</a>
+    </div>
+  </div>
+
+  <script>
+    // ── Progress bar ──
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // ── Sidebar TOC ──
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Search Query Router ──
+    const SIGNALS = {
+      local: ['near me', 'nearby', 'open now', 'hours', 'directions', 'restaurant', 'coffee shop', 'pharmacy', 'map'],
+      navigational: ['site:', 'github.com', '.com', '.io', '.org', 'login', 'sign in', 'dashboard', 'console', 'portal'],
+      shopping: ['best ', 'buy', 'price', 'review', 'cheap', 'budget', 'under $', 'headphone', 'laptop', 'tv', 'monitor', 'keyboard', 'phone', 'camera'],
+      docs: ['documentation', 'docs', 'api reference', 'stackoverflow', 'stack overflow', 'how to install', 'syntax', 'error code'],
+      research: ['how does', 'explain', 'what is', 'why does', 'compare', 'versus', 'vs ', 'difference between', 'overview', 'history of', 'impact of', 'effects of', 'side effects'],
+      current: ['latest', 'news', 'today', '2026', '2025', 'recent', 'current', 'update', 'announcement', 'release'],
+      deep: ['research', 'comprehensive', 'report', 'analysis', 'study', 'literature', 'academic', 'thesis', 'detailed'],
+    };
+
+    const RECOMMENDATIONS = {
+      local: {
+        tool: 'Google Maps / Google Search',
+        why: 'Local queries need real-time location data, business hours, and maps integration. AI search has no live location context — Google is the right tool here.',
+        alt: 'Also try: Apple Maps, Yelp for restaurants'
+      },
+      navigational: {
+        tool: 'Google (or just go directly to the URL)',
+        why: 'You\'re trying to reach a specific destination. Type the URL directly or use Google to find the exact page. AI search will explain what the site does rather than taking you there.',
+        alt: ''
+      },
+      shopping: {
+        tool: 'Google Shopping + Google Search',
+        why: 'Shopping queries benefit from live pricing, inventory, and comparison tools. Google Shopping aggregates real-time product data. AI can help you understand which specs matter — but for current prices and availability, use Google.',
+        alt: 'Also try: Wirecutter, RTINGS for pre-researched reviews'
+      },
+      docs: {
+        tool: 'Google (with site: filter) or official docs directly',
+        why: 'For technical documentation, go directly to the source. Use "site:docs.python.org" or "site:developer.mozilla.org" to get authoritative, current answers. AI may cite outdated versions of libraries or APIs.',
+        alt: 'Also try: the official documentation directly at its URL'
+      },
+      deep: {
+        tool: 'Gemini Deep Research or Perplexity Pro (Deep Research mode)',
+        why: 'This looks like a comprehensive research task. Gemini Deep Research runs a multi-step agent that reads dozens of sources and produces a long-form report. Takes a few minutes but the depth is exceptional.',
+        alt: 'Also try: Claude with web search for structured analysis'
+      },
+      current: {
+        tool: 'Perplexity AI or ChatGPT with Web Search',
+        why: 'This query involves current or recent information. Use a model with real-time web access. Perplexity is built for this — it retrieves and cites live sources by default.',
+        alt: 'Also try: Google News for pure news browsing'
+      },
+      research: {
+        tool: 'Perplexity AI',
+        why: 'Explanatory and comparative questions are where AI search shines. Perplexity synthesises multiple sources into a direct answer with citations — far faster than reading 10 web pages yourself.',
+        alt: 'Also try: Claude or ChatGPT with web search for follow-up conversation'
+      },
+      default: {
+        tool: 'Perplexity AI (starting point)',
+        why: 'When in doubt, Perplexity is a strong default for research questions. If you need a specific page or product, switch to Google. If you need deep analysis, try Gemini Deep Research.',
+        alt: 'When in doubt, try both and see which answer is more useful.'
+      }
+    };
+
+    function classify(q) {
+      const lq = q.toLowerCase();
+      if (SIGNALS.local.some(s => lq.includes(s))) return 'local';
+      if (SIGNALS.navigational.some(s => lq.includes(s))) return 'navigational';
+      if (SIGNALS.deep.some(s => lq.includes(s))) return 'deep';
+      if (SIGNALS.current.some(s => lq.includes(s))) return 'current';
+      if (SIGNALS.docs.some(s => lq.includes(s))) return 'docs';
+      if (SIGNALS.shopping.some(s => lq.includes(s))) return 'shopping';
+      if (SIGNALS.research.some(s => lq.includes(s))) return 'research';
+      return 'default';
+    }
+
+    function routeQuery() {
+      const q = document.getElementById('qr-input').value.trim();
+      if (!q) return;
+      const cat = classify(q);
+      const rec = RECOMMENDATIONS[cat];
+      document.getElementById('qr-tool').textContent = rec.tool;
+      document.getElementById('qr-why').textContent = rec.why;
+      document.getElementById('qr-alt').textContent = rec.alt;
+      document.getElementById('qr-result').classList.add('show');
+    }
+
+    function fillAndRoute(text) {
+      document.getElementById('qr-input').value = text;
+      routeQuery();
+    }
+
+    document.getElementById('qr-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') routeQuery();
+    });
+  </script>
+
+</body>
+</html>

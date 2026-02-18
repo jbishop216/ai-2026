@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 10b: The Coding Toolbox — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Layer cake diagram */
+    .layer-cake {
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .layer {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 0.85rem 1.25rem;
+      cursor: pointer;
+      transition: filter 0.2s;
+      position: relative;
+    }
+    .layer:hover { filter: brightness(1.15); }
+    .layer.active-layer { filter: brightness(1.25); outline: 2px solid rgba(255,255,255,0.2); outline-offset: -2px; }
+    .layer-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .layer-name { font-weight: 700; color: #f5f5f5; font-size: 0.9rem; min-width: 120px; }
+    .layer-desc { font-size: 0.8rem; color: rgba(255,255,255,0.6); flex: 1; line-height: 1.45; }
+    .layer-examples { font-size: 0.72rem; color: rgba(255,255,255,0.4); }
+
+    /* Language cards */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .lang-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .lang-card:hover { border-color: #3a3a3a; }
+    .lang-card .lc-icon { font-size: 1.75rem; margin-bottom: 0.5rem; line-height: 1; }
+    .lang-card .lc-name { font-size: 1rem; font-weight: 700; color: #f5f5f5; margin-bottom: 0.25rem; }
+    .lang-card .lc-tagline { font-size: 0.75rem; color: #a3e635; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+    .lang-card .lc-desc { font-size: 0.82rem; color: #a3a3a3; line-height: 1.55; margin-bottom: 0.75rem; }
+    .lang-card .lc-use { font-size: 0.75rem; color: #737373; border-top: 1px solid #2a2a2a; padding-top: 0.6rem; line-height: 1.5; }
+    .lang-card .lc-use strong { color: #d4d4d4; }
+
+    /* Stack decision tree interactive */
+    .decision-tree {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .dt-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #a3e635;
+      margin-bottom: 1rem;
+    }
+    .dt-question {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f5f5f5;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+    .dt-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .dt-btn {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #d4d4d4;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      font-family: inherit;
+      width: 100%;
+    }
+    .dt-btn:hover { border-color: #a3e635; color: #f5f5f5; background: #1a1a1a; }
+    .dt-result {
+      background: rgba(163,230,53,0.06);
+      border: 1px solid rgba(163,230,53,0.25);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .dt-result .dr-rec {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #a3e635;
+      margin-bottom: 0.5rem;
+    }
+    .dt-result .dr-why {
+      font-size: 0.875rem;
+      color: #a3a3a3;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+    .dt-result .dr-stack {
+      font-size: 0.8rem;
+      color: #737373;
+      font-family: 'Courier New', monospace;
+    }
+    .dt-back {
+      background: none;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      color: #737373;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 0.75rem;
+      transition: all 0.2s;
+    }
+    .dt-back:hover { border-color: #525252; color: #a3a3a3; }
+    .dt-progress {
+      display: flex;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+    .dt-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #2a2a2a;
+      transition: background 0.2s;
+    }
+    .dt-dot.active { background: #a3e635; }
+    .dt-dot.done   { background: #4d7c0f; }
+
+    /* Image placeholder */
+    .img-placeholder {
+      background: #141414;
+      border: 1px dashed #3a3a3a;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 2.5rem;
+      margin: 1.5rem 0;
+      color: #525252;
+      text-align: center;
+    }
+    .img-placeholder .ip-icon { font-size: 2rem; }
+    .img-placeholder .ip-label { font-size: 0.85rem; font-weight: 600; color: #737373; }
+    .img-placeholder .ip-hint { font-size: 0.72rem; color: #404040; }
+
+    @media (max-width: 768px) {
+      .lang-grid { grid-template-columns: 1fr; }
+      .layer-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 10b · Beginner–Intermediate · 30 min</p>
+      <h1 class="module-title">The Coding Toolbox</h1>
+      <p class="module-intro">Before you ask AI to build something, you need to know what to ask it to build <em>with</em>. A clear map of every layer of the modern web stack — what each tool is for, and how they relate to each other.</p>
+    </div>
+  </div>
+
+  <!-- NO VIDEO — content covers it well -->
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+    <main class="prose">
+
+      <!-- INTRO -->
+      <p>
+        The most common mistake when starting with AI-assisted coding is asking AI to "build an app" without knowing what kind of app. When you don't know the vocabulary, you can't specify what you want — and the AI will make assumptions that may or may not match your needs.
+      </p>
+      <p>
+        These aren't competing tools. They're <strong>layers</strong> that stack on top of each other. Understanding what layer each technology lives on is more important than memorizing what each one does.
+      </p>
+
+      <!-- LAYER CAKE DIAGRAM -->
+      <h2 id="layer-cake">The Stack as a Layer Cake</h2>
+      <p>Click any layer to learn more. Every line of code you write sits somewhere in this stack.</p>
+
+      <div class="layer-cake" id="layer-cake">
+        <div class="layer" style="background:#1a2a0f;" onclick="showLayer('app')">
+          <div class="layer-icon">🏗️</div>
+          <div>
+            <div class="layer-name">Your App</div>
+            <div class="layer-desc">The product users actually see and use</div>
+          </div>
+        </div>
+        <div class="layer" style="background:#1a1f2a;" onclick="showLayer('framework')">
+          <div class="layer-icon">⚛️</div>
+          <div>
+            <div class="layer-name">Framework Layer</div>
+            <div class="layer-desc">React, Next.js, Flask, FastAPI — structured abstractions</div>
+          </div>
+        </div>
+        <div class="layer" style="background:#1f1a2a;" onclick="showLayer('language')">
+          <div class="layer-icon">📝</div>
+          <div>
+            <div class="layer-name">Language Layer</div>
+            <div class="layer-desc">HTML, CSS, JavaScript, TypeScript, Python, SQL</div>
+          </div>
+        </div>
+        <div class="layer" style="background:#2a1a1a;" onclick="showLayer('runtime')">
+          <div class="layer-icon">⚙️</div>
+          <div>
+            <div class="layer-name">Runtime / Browser</div>
+            <div class="layer-desc">Node.js, Chrome V8, Python interpreter</div>
+          </div>
+        </div>
+        <div class="layer" style="background:#2a1f1a;" onclick="showLayer('os')">
+          <div class="layer-icon">🖥️</div>
+          <div>
+            <div class="layer-name">Operating System</div>
+            <div class="layer-desc">macOS, Windows, Linux</div>
+          </div>
+        </div>
+        <div class="layer" style="background:#1f2a1a;" onclick="showLayer('hardware')">
+          <div class="layer-icon">💾</div>
+          <div>
+            <div class="layer-name">Hardware</div>
+            <div class="layer-desc">CPU, GPU, RAM, storage</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="layer-info" style="display:none; background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem; margin-top:-0.5rem; margin-bottom:1rem;">
+        <div id="layer-info-title" style="font-weight:700; color:#a3e635; margin-bottom:0.5rem; font-size:0.9rem;"></div>
+        <div id="layer-info-body" style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;"></div>
+      </div>
+
+      <!-- THE LANGUAGE LAYER -->
+      <h2 id="languages">The Language Layer — What Problem Does Each Solve?</h2>
+      <p>Most confusion in early coding comes from not knowing which language to reach for. Each one exists to solve a specific class of problem.</p>
+
+      <div class="lang-grid">
+
+        <div class="lang-card">
+          <div class="lc-icon">🦴</div>
+          <div class="lc-name">HTML</div>
+          <div class="lc-tagline">Structure — the skeleton</div>
+          <div class="lc-desc">The skeleton of every webpage. Defines what's on the page: headings, paragraphs, images, links, buttons. No styling, no behavior — just structure. Every website, no matter how complex, starts here.</div>
+          <div class="lc-use"><strong>When HTML alone is enough:</strong> Simple static pages, documentation, the exact kind of site you're looking at right now.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🎨</div>
+          <div class="lc-name">CSS</div>
+          <div class="lc-tagline">Appearance — the skin</div>
+          <div class="lc-desc">Controls fonts, colors, layout, spacing, animations. HTML without CSS is a wall of plain text. CSS without HTML has nothing to style. They are always used together.</div>
+          <div class="lc-use"><strong>Tailwind CSS</strong> is a utility-first CSS framework — apply small pre-built classes directly in HTML instead of writing custom CSS. AI writes it extremely well.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">⚡</div>
+          <div class="lc-name">JavaScript</div>
+          <div class="lc-tagline">Behavior — the muscles</div>
+          <div class="lc-desc">Makes things interactive. Runs directly in the browser — no install, no server required. Responsible for button clicks, animations, form validation, fetching data, and all the interactives throughout this course.</div>
+          <div class="lc-use"><strong>When to reach for it:</strong> Anything that needs to respond to the user or change dynamically on the page.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🔷</div>
+          <div class="lc-name">TypeScript</div>
+          <div class="lc-tagline">JavaScript with a safety net</div>
+          <div class="lc-desc">JavaScript with type annotations that catch errors before you run the code. Most serious projects and AI-generated frontend code defaults to it in 2026. You compile it down to JavaScript before the browser runs it.</div>
+          <div class="lc-use"><strong>Worth knowing exists;</strong> not required to start. If AI writes TypeScript for you, just run it — the types are its documentation.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🐍</div>
+          <div class="lc-name">Python</div>
+          <div class="lc-tagline">Do anything on the server</div>
+          <div class="lc-desc">Not a web language by default — this confuses people constantly. Python is for: data analysis, automation, AI/ML, scripting, APIs, and backend logic. If you want to run a local AI model, process a CSV, or build a chatbot backend, Python is usually the answer.</div>
+          <div class="lc-use"><strong>Doesn't run in the browser.</strong> Runs on your machine or a server.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🗄️</div>
+          <div class="lc-name">SQL</div>
+          <div class="lc-tagline">Talk to databases</div>
+          <div class="lc-desc">Structured Query Language. Does one thing extremely well: query and manipulate structured data in a relational database. Not a general programming language — just how you talk to data stored in rows and columns.</div>
+          <div class="lc-use"><strong>Worth basic literacy</strong> for anyone working with data. <code>SELECT * FROM users WHERE active = true</code> is more readable than it looks.</div>
+        </div>
+
+      </div>
+
+      <!-- THE FRAMEWORK LAYER -->
+      <h2 id="frameworks">The Framework Layer — Tools Built on Top</h2>
+      <p>Frameworks are organized, opinionated structures built on top of languages. They handle the repetitive scaffolding so you can focus on the unique parts of your app.</p>
+
+      <div class="lang-grid">
+
+        <div class="lang-card">
+          <div class="lc-icon">⚛️</div>
+          <div class="lc-name">React</div>
+          <div class="lc-tagline">UI components for complex interfaces</div>
+          <div class="lc-desc">A JavaScript library for building user interfaces from reusable components. Exists because managing complex, dynamic UIs in plain JS gets unwieldy fast. The most widely used frontend library in 2026.</div>
+          <div class="lc-use"><strong>When it's overkill:</strong> A marketing site, a documentation page, anything where content doesn't change based on user interaction. A lot of AI defaults to React when it's unnecessary — now you can push back.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🔺</div>
+          <div class="lc-name">Next.js</div>
+          <div class="lc-tagline">React + routing + backend in one</div>
+          <div class="lc-desc">React plus routing, server-side rendering, and a full project structure. The "I want to build a real web app" starting point in 2026. Adds complexity but also production-grade power. This is what most serious React apps use.</div>
+          <div class="lc-use"><strong>Use when</strong> you need both a frontend and a backend API in the same project, or when SEO and performance matter.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🌶️</div>
+          <div class="lc-name">Flask / FastAPI</div>
+          <div class="lc-tagline">Python web frameworks</div>
+          <div class="lc-desc">When you need a Python backend — an API your frontend calls, a server that runs AI code, or a way to serve a local model over HTTP. Flask is simpler; FastAPI is faster and more modern with automatic API docs.</div>
+          <div class="lc-use"><strong>Use when</strong> your backend logic is in Python — AI models, data processing, automation scripts.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">📊</div>
+          <div class="lc-name">D3.js</div>
+          <div class="lc-tagline">Custom data visualizations</div>
+          <div class="lc-desc">Data-Driven Documents. A JavaScript library for creating custom, dynamic data visualizations using SVG. The token visualizer and transformer diagrams in this course use D3-inspired approaches. Steep learning curve, extraordinary output.</div>
+          <div class="lc-use"><strong>Use when</strong> chart libraries give you too little control and you need custom, interactive visuals.</div>
+        </div>
+
+        <div class="lang-card">
+          <div class="lc-icon">🧊</div>
+          <div class="lc-name">Three.js</div>
+          <div class="lc-tagline">3D graphics in the browser</div>
+          <div class="lc-desc">3D graphics built on WebGL. When you see interactive 3D on a website — spinning product models, 3D data visualizations, browser-based games — Three.js is usually responsible. No GPU programming required.</div>
+          <div class="lc-use"><strong>Use when</strong> you need 3D elements on a webpage without writing raw WebGL shader code.</div>
+        </div>
+
+      </div>
+
+      <!-- IMAGE PLACEHOLDER: Stack diagram screenshot -->
+      <div class="img-placeholder">
+        <div class="ip-icon">🖼️</div>
+        <div class="ip-label">Image: The Layer Cake in practice</div>
+        <div class="ip-hint">Replace with a screenshot or diagram showing how HTML/CSS/JS/React/Next.js stack on top of each other in a real project — e.g. a browser devtools view, a folder structure, or an annotated architecture diagram</div>
+      </div>
+
+      <!-- THE FORMAT LAYER -->
+      <h2 id="formats">The Format Layer — How Data Moves</h2>
+
+      <div style="display:grid; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="font-size:1.25rem; flex-shrink:0;">📐</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">SVG — Drawing with code</div>
+              <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Vector images defined in XML that scale perfectly at any size. Every diagram and icon in this site is SVG. Used in D3 visualizations, custom icons, and any graphic that needs to be crisp at all resolutions. AI can generate SVGs directly in HTML.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="font-size:1.25rem; flex-shrink:0;">📦</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">JSON — How apps talk to each other</div>
+              <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">JavaScript Object Notation. The universal language of APIs. When AI tools call external services and return structured data, it's almost always JSON. Worth being able to read even if you never write it manually.</div>
+              <div class="code-block" style="margin-top:0.5rem;">{"name": "Claude", "version": "Sonnet 4.6", "context": 200000}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="font-size:1.25rem; flex-shrink:0;">✍️</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">Markdown — Lightweight formatting</div>
+              <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">What this dev plan was written in. Renders beautifully in GitHub, Notion, Obsidian, and many other tools. AI reads and writes it fluently. <code style="color:#a3e635;">**bold**</code>, <code style="color:#a3e635;"># heading</code>, <code style="color:#a3e635;">- list item</code> — the fastest way to write structured content.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- THE INFRASTRUCTURE LAYER -->
+      <h2 id="infrastructure">The Infrastructure Layer — Where Code Lives</h2>
+
+      <div style="display:grid; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="font-size:1.25rem; flex-shrink:0;">🐙</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">GitHub — Version control + deployment</div>
+              <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Version control plus collaboration plus deployment pipeline. A repo is a project folder with a complete history of every change. Commits are saved snapshots. GitHub Pages turns any repo into a free hosted website — how this course could be deployed.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="font-size:1.25rem; flex-shrink:0;">📦</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">npm & pip — Package managers</div>
+              <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#d4d4d4;">npm</strong> is the app store for JavaScript libraries. <code style="color:#a3e635;">npm install</code> downloads them. <strong style="color:#d4d4d4;">pip</strong> is the same for Python. <code style="color:#a3e635;">pip install pandas</code> downloads the pandas data library. You'll see these in every AI coding tutorial.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="font-size:1.25rem; flex-shrink:0;">🔌</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">APIs — How software talks to software</div>
+              <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Application Programming Interfaces. When Claude reads your calendar, or a weather app shows today's forecast, that's an API call. Understanding APIs conceptually unlocks a huge amount of what AI tools can do — including calling the Claude, OpenAI, and Gemini APIs directly.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DECISION TREE INTERACTIVE -->
+      <h2 id="decision-tree">Interactive — What Should I Build With?</h2>
+      <p>Answer three questions and get a concrete stack recommendation with a brief explanation of each choice.</p>
+
+      <div class="interactive-wrap">
+        <div class="interactive-label">🌳 Interactive — Stack Decision Tree</div>
+        <div class="decision-tree" id="dt-wrap">
+          <div class="dt-header">Stack Decision Tree</div>
+          <div class="dt-progress" id="dt-dots">
+            <div class="dt-dot active" id="dot-0"></div>
+            <div class="dt-dot" id="dot-1"></div>
+            <div class="dt-dot" id="dot-2"></div>
+          </div>
+          <div id="dt-question-area"></div>
+        </div>
+      </div>
+
+      <!-- DECISION REFERENCE TABLE -->
+      <h2 id="reference">The Decision Reference</h2>
+      <p>Bookmark this. Use it whenever you're starting a new project and aren't sure what to reach for.</p>
+
+      <div class="compare-table" style="overflow-x:auto; margin:1.5rem 0;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          <thead>
+            <tr>
+              <th style="text-align:left; padding:0.75rem 1rem; border-bottom:1px solid #2a2a2a; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem;">I want to...</th>
+              <th style="text-align:left; padding:0.75rem 1rem; border-bottom:1px solid #2a2a2a; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem;">Reach for...</th>
+              <th style="text-align:left; padding:0.75rem 1rem; border-bottom:1px solid #2a2a2a; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem;">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Build a simple website with no moving parts</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">HTML + CSS (+ Tailwind)</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">This course is built this way</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Add interactive elements to a site</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">+ JavaScript</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">No extra install needed</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Build an app with complex UI state</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">React (+ Tailwind)</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">Shopping carts, dashboards, SPAs</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Build a full web app with routing + backend</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Next.js</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">Most AI-assisted web apps in 2026</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Process data, automate, or run AI locally</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Python</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">Not a web language — runs on your machine</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Query a database</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">SQL</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">Works with Postgres, MySQL, SQLite</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Create data visualizations</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">D3.js</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">High skill ceiling, high output quality</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Add 3D elements to a website</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Three.js</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">Runs in the browser, no GPU API needed</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Build a Python backend API</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">FastAPI</td>
+              <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#525252;">Auto-generates docs, fast, modern</td>
+            </tr>
+            <tr>
+              <td style="padding:0.65rem 1rem; color:#d4d4d4;">Version control and deploy a project</td>
+              <td style="padding:0.65rem 1rem; color:#a3e635;">GitHub</td>
+              <td style="padding:0.65rem 1rem; color:#525252;">Free hosting via GitHub Pages</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-tip">
+        💡 <strong>The most common mistake</strong> when starting with AI-assisted coding is asking AI to "build an app" without knowing what kind of app. The more clearly you can say "I want a static HTML page" vs. "I want a React component" vs. "I want a Python script," the better your results will be — every time.
+      </div>
+
+    </main>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <p class="sidebar-label">In This Module</p>
+      <nav>
+        <ul class="sidebar-list" id="sidebar-toc">
+          <li><a href="#layer-cake" class="sidebar-link">🎂 The Layer Cake</a></li>
+          <li><a href="#languages" class="sidebar-link">📝 Languages</a></li>
+          <li><a href="#frameworks" class="sidebar-link">⚛️ Frameworks</a></li>
+          <li><a href="#formats" class="sidebar-link">📦 Formats</a></li>
+          <li><a href="#infrastructure" class="sidebar-link">🐙 Infrastructure</a></li>
+          <li><a href="#decision-tree" class="sidebar-link">🌳 Decision Tree</a></li>
+          <li><a href="#reference" class="sidebar-link">📋 Reference Table</a></li>
+        </ul>
+      </nav>
+      <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid #2a2a2a;">
+        <p class="sidebar-label">Quick Reference</p>
+        <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.35rem;">
+          <li style="font-size:0.75rem; color:#525252;">HTML → structure</li>
+          <li style="font-size:0.75rem; color:#525252;">CSS → appearance</li>
+          <li style="font-size:0.75rem; color:#525252;">JS → behavior</li>
+          <li style="font-size:0.75rem; color:#525252;">React → complex UIs</li>
+          <li style="font-size:0.75rem; color:#525252;">Next.js → full web apps</li>
+          <li style="font-size:0.75rem; color:#525252;">Python → backend/AI/data</li>
+          <li style="font-size:0.75rem; color:#525252;">SQL → databases</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <a href="10-ai-coding.html" class="footer-nav-link footer-nav-prev">
+      <span class="footer-nav-label">← Previous</span>
+      <span class="footer-nav-title">Module 10: AI-Assisted Coding</span>
+    </a>
+    <a href="10c-vscode-and-dev-environment.html" class="footer-nav-link footer-nav-next">
+      <span class="footer-nav-label">Next →</span>
+      <span class="footer-nav-title">Module 10c: VS Code &amp; Dev Environment</span>
+    </a>
+  </div>
+
+  <script>
+    // ─── Progress Bar ───
+    const bar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+      bar.style.width = Math.min(pct, 100) + '%';
+    });
+
+    // ─── Sidebar TOC ───
+    const sections = document.querySelectorAll('[id]');
+    const links    = document.querySelectorAll('.sidebar-link');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const a = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ─── Layer Cake ───
+    const LAYER_INFO = {
+      app: {
+        title: 'Your App',
+        body: 'This is what users see and interact with. It\'s built from every layer below it. When someone says "I want to build an app," they mean they want something to exist at this layer — but they need the layers beneath it to make it real.'
+      },
+      framework: {
+        title: 'Framework Layer',
+        body: 'Frameworks are organized, opinionated structures built on top of languages. React organizes your JavaScript into reusable components. Next.js adds routing and server logic on top of React. Flask gives your Python code a structure for handling web requests. You don\'t have to use frameworks — but they solve problems that everyone hits eventually.'
+      },
+      language: {
+        title: 'Language Layer',
+        body: 'This is where you write logic. HTML describes structure. CSS describes appearance. JavaScript makes it interactive. Python handles server-side logic and data. SQL queries databases. Each language has a specific job — and knowing which one to use for a given problem is the core skill.'
+      },
+      runtime: {
+        title: 'Runtime / Browser',
+        body: 'Languages don\'t run themselves — they need a runtime that interprets or compiles them. Your browser (Chrome, Firefox, Safari) runs JavaScript. Node.js runs JavaScript outside the browser. Python has its own interpreter. You rarely think about this layer directly, but it\'s why "runs in the browser" and "runs on the server" are meaningfully different statements.'
+      },
+      os: {
+        title: 'Operating System',
+        body: 'The OS manages your hardware and provides the environment everything else runs in. macOS, Windows, and Linux are the three that matter. Most development differences between them come down to file paths, package managers, and terminal behavior — all minor. AI coding tools work the same on all three.'
+      },
+      hardware: {
+        title: 'Hardware',
+        body: 'CPU, GPU, RAM, and storage. Most web development doesn\'t care about hardware much — but local AI models do. Running a 70B parameter model requires substantial RAM and ideally a GPU. Running a 7B model can be done on most modern laptops with 16GB RAM. The hardware layer is why local AI has tradeoffs.'
+      }
+    };
+
+    function showLayer(key) {
+      const info  = LAYER_INFO[key];
+      const panel = document.getElementById('layer-info');
+      document.getElementById('layer-info-title').textContent = info.title;
+      document.getElementById('layer-info-body').textContent  = info.body;
+      panel.style.display = 'block';
+      document.querySelectorAll('.layer').forEach(l => l.classList.remove('active-layer'));
+      event.currentTarget.classList.add('active-layer');
+    }
+
+    // ─── Stack Decision Tree ───
+    const TREE = [
+      {
+        q: 'Does your project run in a web browser?',
+        opts: [
+          { label: 'Yes — it\'s a website or web app', next: 1 },
+          { label: 'No — it\'s a script, tool, or data pipeline', next: 'result_python' },
+        ]
+      },
+      {
+        q: 'Does the content change dynamically based on user interaction?',
+        opts: [
+          { label: 'Yes — users click, filter, submit, and the page updates', next: 2 },
+          { label: 'No — it\'s mostly static text, images, and links', next: 'result_html' },
+        ]
+      },
+      {
+        q: 'Does it need a backend, database, or user accounts?',
+        opts: [
+          { label: 'Yes — users log in, data is stored, there\'s an API', next: 'result_nextjs' },
+          { label: 'No — it\'s all client-side with no persistent data', next: 'result_react' },
+        ]
+      }
+    ];
+
+    const RESULTS = {
+      result_html: {
+        rec: '→ HTML + CSS (+ Tailwind)',
+        why: 'Your project is a static website — no dynamic state, no backend. This is the lightest possible stack: a few HTML files, some CSS for styling. Tailwind makes the CSS fast to write and easy for AI to generate. This is how this entire course is built.',
+        stack: 'HTML  +  CSS  +  Tailwind CDN  +  (JS if you need light interactivity)'
+      },
+      result_react: {
+        rec: '→ React + Vite (or Create React App)',
+        why: 'You need dynamic UI that responds to user interactions, but no backend — all data lives in the browser. React handles state management and component-based UI cleanly. Vite is the fast modern build tool to pair with it.',
+        stack: 'React  +  Vite  +  Tailwind  +  (maybe Zustand for state)'
+      },
+      result_nextjs: {
+        rec: '→ Next.js',
+        why: 'You need a full web app: frontend UI, backend API, and optionally a database. Next.js combines React on the frontend with server-side logic in the same project. It\'s the most common starting point for AI-assisted web apps in 2026.',
+        stack: 'Next.js  +  Tailwind  +  Prisma (DB)  +  NextAuth (auth)  +  Postgres'
+      },
+      result_python: {
+        rec: '→ Python',
+        why: 'Your project runs on a machine, not in a browser. Python is the go-to language for scripts, automation, data processing, AI model interaction, and backend APIs. If you need a web interface on top of your Python logic, add FastAPI or Flask.',
+        stack: 'Python  +  (FastAPI if you need a web endpoint)  +  pip packages'
+      }
+    };
+
+    let history = [];
+    let current = 0;
+
+    function renderDT() {
+      const area = document.getElementById('dt-question-area');
+      const dots = document.getElementById('dt-dots');
+
+      // update dots
+      dots.querySelectorAll('.dt-dot').forEach((d, i) => {
+        d.classList.remove('active', 'done');
+        if (i < history.length)  d.classList.add('done');
+        if (i === history.length) d.classList.add('active');
+      });
+
+      if (typeof current === 'string') {
+        // show result
+        const r = RESULTS[current];
+        area.innerHTML = `
+          <div class="dt-result">
+            <div class="dr-rec">${r.rec}</div>
+            <div class="dr-why">${r.why}</div>
+            <div class="dr-stack">📦 Stack: ${r.stack}</div>
+          </div>
+          <button class="dt-back" onclick="resetDT()">← Start over</button>
+        `;
+        dots.querySelectorAll('.dt-dot').forEach(d => d.classList.add('done'));
+        return;
+      }
+
+      const node = TREE[current];
+      area.innerHTML = `
+        <div class="dt-question">${node.q}</div>
+        <div class="dt-options">
+          ${node.opts.map((o, i) => `
+            <button class="dt-btn" onclick="pickDT(${i})">${o.label}</button>
+          `).join('')}
+        </div>
+        ${history.length > 0 ? '<button class="dt-back" onclick="backDT()">← Back</button>' : ''}
+      `;
+    }
+
+    function pickDT(i) {
+      const opt = TREE[current].opts[i];
+      history.push(current);
+      current = opt.next;
+      renderDT();
+    }
+
+    function backDT() {
+      current = history.pop();
+      renderDT();
+    }
+
+    function resetDT() {
+      history = [];
+      current = 0;
+      renderDT();
+    }
+
+    renderDT();
+  </script>
+
+</body>
+</html>

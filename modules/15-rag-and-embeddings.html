@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 15: RAG, Embeddings, and AI on Your Own Data — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* RAG Flow Diagram */
+    .rag-flow {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .rag-flow-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #525252;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+    .rag-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      flex-wrap: nowrap;
+    }
+    .rag-step {
+      flex-shrink: 0;
+      background: #1c1c1c;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      text-align: center;
+      min-width: 120px;
+    }
+    .rag-step-icon { font-size: 1.3rem; margin-bottom: 0.35rem; }
+    .rag-step-label { font-size: 0.78rem; font-weight: 700; color: #f5f5f5; margin-bottom: 0.2rem; }
+    .rag-step-desc { font-size: 0.68rem; color: #525252; line-height: 1.45; }
+    .rag-arrow {
+      font-size: 1rem;
+      color: #3a3a3a;
+      padding: 0 0.4rem;
+      flex-shrink: 0;
+    }
+
+    /* Interactive RAG Simulator */
+    .rag-sim {
+      background: #0f0f0f;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.75rem 0;
+    }
+    .rag-sim-title { font-size: 0.95rem; font-weight: 700; color: #f5f5f5; margin-bottom: 0.35rem; }
+    .rag-sim-sub { font-size: 0.82rem; color: #525252; margin-bottom: 1.25rem; }
+
+    /* Knowledge base */
+    .kb-docs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 520px) { .kb-docs { grid-template-columns: 1fr; } }
+    .kb-doc {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 7px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.78rem;
+      color: #a3a3a3;
+      line-height: 1.5;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .kb-doc.retrieved { border-color: #a3e635; background: #0f1a0f; }
+    .kb-doc-title { font-weight: 700; color: #f5f5f5; margin-bottom: 0.2rem; font-size: 0.8rem; }
+    .kb-doc.retrieved .kb-doc-title { color: #a3e635; }
+
+    .sim-query-wrap {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .sim-select {
+      flex: 1;
+      min-width: 180px;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      color: #f5f5f5;
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+    .sim-select:focus { border-color: #a3e635; }
+    .sim-btn {
+      background: #a3e635;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .sim-btn:hover { opacity: 0.85; }
+
+    .sim-result {
+      background: #141414;
+      border: 1px solid #2a3a2a;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      display: none;
+    }
+    .sim-result.show { display: block; }
+    .sim-step-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4d7c0f;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .sim-answer {
+      font-size: 0.875rem;
+      color: #a3a3a3;
+      line-height: 1.7;
+    }
+    .sim-highlight { color: #a3e635; font-weight: 600; }
+    .sim-sources {
+      font-size: 0.75rem;
+      color: #525252;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid #2a2a2a;
+    }
+
+    /* Vector space explainer */
+    .vector-visual {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .vv-canvas-wrap { position: relative; width: 100%; }
+
+    /* Vector DB comparison */
+    .vdb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+    .vdb-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 9px;
+      padding: 1rem 1.1rem;
+      transition: border-color 0.2s;
+    }
+    .vdb-card:hover { border-color: #3a3a3a; }
+    .vdb-name { font-weight: 700; color: #f5f5f5; font-size: 0.88rem; margin-bottom: 0.15rem; }
+    .vdb-type { font-size: 0.7rem; color: #525252; margin-bottom: 0.55rem; }
+    .vdb-desc { font-size: 0.8rem; color: #a3a3a3; line-height: 1.55; }
+
+    /* When to use table */
+    .when-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+    }
+    .when-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #525252;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .when-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #1c1c1c;
+      color: #a3a3a3;
+      line-height: 1.5;
+      vertical-align: top;
+    }
+    .when-table tr:last-child td { border-bottom: none; }
+    .when-table tr:hover td { background: #141414; }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding-top: 56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 15 · Advanced · 30 min</p>
+      <h1 class="module-title">RAG, Embeddings, and AI on Your Own Data</h1>
+      <p class="module-intro">LLMs know what they were trained on. What happens when you need AI that knows your documents, your company's internal knowledge, or your personal notes? RAG (Retrieval-Augmented Generation) is the answer — and understanding how it works unlocks a whole category of powerful applications.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div id="video-section" style="background:#0d0d0d; border-bottom: 1px solid #2a2a2a; padding: 2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "RAG explained simply" · "vector databases for beginners" · "embeddings explained"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <article class="prose" id="article">
+
+      <div class="callout callout-info">
+        <span class="callout-icon">🔍</span>
+        <div class="callout-body">
+          <div class="callout-title">This is the Advanced module</div>
+          <div class="callout-text">This module assumes you understand what LLMs are, how tokens and context windows work (Module 03), and what tool use / MCPs are (Module 07). If you're jumping straight here, those modules are worth reading first. No coding experience is required — this is a conceptual deep-dive.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 1 ── -->
+      <h2 id="s1">The Problem: Context Windows Aren't Enough</h2>
+      <p>Context windows have grown dramatically — Gemini 3 Pro handles 1 million tokens; Claude Sonnet 4.6 handles 200K. But even 1 million tokens has limits when you're dealing with a company's entire document library, a legal team's case history, or a personal knowledge base accumulated over years.</p>
+
+      <p>More fundamentally: even if you could fit everything in one context window, it would be slow, expensive, and wasteful to re-read thousands of irrelevant documents every time someone asks a question. What you want is surgical retrieval — find only the relevant pieces, inject them into context, and generate an answer from those.</p>
+
+      <p>That's exactly what RAG does.</p>
+
+      <!-- ── SECTION 2 ── -->
+      <h2 id="s2">What Embeddings Are</h2>
+      <p>To understand RAG, you first need to understand embeddings — one of the most elegant ideas in modern AI.</p>
+
+      <p>An embedding converts text into a list of numbers (a vector) that represents its <em>meaning</em> in a high-dimensional space. Similar meanings produce vectors that are numerically close to each other. Different meanings produce vectors that are far apart.</p>
+
+      <div class="vector-visual">
+        <div style="font-size:0.8rem; font-weight:700; color:#525252; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:1rem;">Conceptual vector space (simplified to 2D)</div>
+        <svg viewBox="0 0 480 280" width="100%" style="max-height:260px; display:block;">
+          <!-- Grid lines -->
+          <line x1="0" y1="140" x2="480" y2="140" stroke="#2a2a2a" stroke-width="1"/>
+          <line x1="240" y1="0" x2="240" y2="280" stroke="#2a2a2a" stroke-width="1"/>
+          <!-- Cluster 1: Animals -->
+          <circle cx="80" cy="80" r="38" fill="rgba(163,230,53,0.06)" stroke="#4d7c0f" stroke-width="1" stroke-dasharray="4"/>
+          <text x="80" y="34" fill="#4d7c0f" font-size="9" text-anchor="middle" font-family="monospace">animals</text>
+          <circle cx="70" cy="65" r="4" fill="#a3e635"/>
+          <text x="70" y="56" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">dog</text>
+          <circle cx="95" cy="72" r="4" fill="#a3e635"/>
+          <text x="95" y="63" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">cat</text>
+          <circle cx="80" cy="95" r="4" fill="#a3e635"/>
+          <text x="80" y="112" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">wolf</text>
+          <!-- Cluster 2: Royalty -->
+          <circle cx="380" cy="80" r="42" fill="rgba(96,165,250,0.06)" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4"/>
+          <text x="380" y="30" fill="#60a5fa" font-size="9" text-anchor="middle" font-family="monospace">royalty</text>
+          <circle cx="360" cy="65" r="4" fill="#60a5fa"/>
+          <text x="360" y="56" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">king</text>
+          <circle cx="400" cy="70" r="4" fill="#60a5fa"/>
+          <text x="400" y="61" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">queen</text>
+          <circle cx="375" cy="95" r="4" fill="#60a5fa"/>
+          <text x="375" y="112" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">prince</text>
+          <!-- Cluster 3: Tech -->
+          <circle cx="100" cy="210" r="40" fill="rgba(245,158,11,0.06)" stroke="#92400e" stroke-width="1" stroke-dasharray="4"/>
+          <text x="100" y="258" fill="#f59e0b" font-size="9" text-anchor="middle" font-family="monospace">technology</text>
+          <circle cx="85" cy="195" r="4" fill="#f59e0b"/>
+          <text x="85" y="186" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">server</text>
+          <circle cx="115" cy="200" r="4" fill="#f59e0b"/>
+          <text x="115" y="191" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">code</text>
+          <circle cx="95" cy="222" r="4" fill="#f59e0b"/>
+          <text x="95" y="238" fill="#a3a3a3" font-size="9" text-anchor="middle" font-family="monospace">algorithm</text>
+          <!-- Search query vector -->
+          <circle cx="74" cy="78" r="6" fill="none" stroke="#f87171" stroke-width="2"/>
+          <circle cx="74" cy="78" r="2" fill="#f87171"/>
+          <text x="52" y="95" fill="#f87171" font-size="9" text-anchor="middle" font-family="monospace">query:</text>
+          <text x="52" y="106" fill="#f87171" font-size="9" text-anchor="middle" font-family="monospace">"pet"</text>
+          <!-- Distance lines -->
+          <line x1="74" y1="78" x2="70" y2="65" stroke="#f87171" stroke-width="1" stroke-dasharray="3" opacity="0.5"/>
+          <line x1="74" y1="78" x2="95" y2="72" stroke="#f87171" stroke-width="1" stroke-dasharray="3" opacity="0.5"/>
+          <line x1="74" y1="78" x2="80" y2="95" stroke="#f87171" stroke-width="1" stroke-dasharray="3" opacity="0.3"/>
+        </svg>
+        <div style="font-size:0.78rem; color:#525252; line-height:1.6; margin-top:0.5rem;">When you search for "pet," its embedding vector lands near <span style="color:#a3e635;">dog</span>, <span style="color:#a3e635;">cat</span>, and <span style="color:#a3e635;">wolf</span> — but far from <span style="color:#60a5fa;">king</span> and <span style="color:#f59e0b;">server</span>. RAG retrieves documents whose embedding vectors are closest to the query's embedding.</div>
+      </div>
+
+      <p>The remarkable thing: this "closeness" is semantic, not just keyword-based. "Canine" and "dog" land close together. "Bark" and "woof" land close together. The embedding captures meaning, not just spelling.</p>
+
+      <!-- ── SECTION 3 ── -->
+      <h2 id="s3">How RAG Works: The Full Pipeline</h2>
+
+      <div class="rag-flow">
+        <div class="rag-flow-title">The RAG Pipeline — Ingestion Phase (one time)</div>
+        <div class="rag-steps">
+          <div class="rag-step">
+            <div class="rag-step-icon">📄</div>
+            <div class="rag-step-label">Your Documents</div>
+            <div class="rag-step-desc">PDFs, wikis, notes, emails</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-step-icon">✂️</div>
+            <div class="rag-step-label">Chunk</div>
+            <div class="rag-step-desc">Split into overlapping passages ~300–500 tokens</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-step-icon">🔢</div>
+            <div class="rag-step-label">Embed</div>
+            <div class="rag-step-desc">Convert each chunk to a vector via embedding model</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-step-icon">🗄️</div>
+            <div class="rag-step-label">Store</div>
+            <div class="rag-step-desc">Save vectors + text in a vector database</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rag-flow" style="margin-top: 0.75rem;">
+        <div class="rag-flow-title">The RAG Pipeline — Query Phase (each question)</div>
+        <div class="rag-steps">
+          <div class="rag-step" style="border-color:#4d7c0f;">
+            <div class="rag-step-icon">❓</div>
+            <div class="rag-step-label">User Question</div>
+            <div class="rag-step-desc">"What's our refund policy?"</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-step-icon">🔢</div>
+            <div class="rag-step-label">Embed Query</div>
+            <div class="rag-step-desc">Convert question to a vector</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-step-icon">🔍</div>
+            <div class="rag-step-label">Retrieve</div>
+            <div class="rag-step-desc">Find the N nearest chunks in the vector DB</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-step-icon">💬</div>
+            <div class="rag-step-label">Augment + Generate</div>
+            <div class="rag-step-desc">Inject chunks into LLM prompt → generate answer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4 — Interactive Simulator ── -->
+      <h2 id="s4">RAG in Action: Interactive Simulator</h2>
+      <p>This demo simulates a RAG system over a small "knowledge base." Choose a question and watch which documents get retrieved and how the answer is composed.</p>
+
+      <div class="rag-sim">
+        <div class="rag-sim-title">🗄️ Knowledge Base (4 documents)</div>
+        <div class="rag-sim-sub">Green border = retrieved as relevant to your query</div>
+        <div class="kb-docs" id="kb-docs">
+          <div class="kb-doc" id="doc-0">
+            <div class="kb-doc-title">📄 Refund Policy v3.2</div>
+            All purchases come with a 30-day money-back guarantee. To request a refund, contact support@company.com. Refunds are processed within 5–7 business days. Digital products are non-refundable after download.
+          </div>
+          <div class="kb-doc" id="doc-1">
+            <div class="kb-doc-title">📄 Onboarding Guide 2026</div>
+            Welcome to the team. Your first week includes orientation sessions on Monday, equipment setup on Tuesday, and introductions to your team lead. Login credentials will be sent to your personal email before day one.
+          </div>
+          <div class="kb-doc" id="doc-2">
+            <div class="kb-doc-title">📄 Product Pricing Sheet</div>
+            Starter plan: $29/mo (up to 5 users). Growth plan: $99/mo (up to 25 users). Enterprise: custom pricing. Annual plans receive a 20% discount. All plans include a 14-day free trial.
+          </div>
+          <div class="kb-doc" id="doc-3">
+            <div class="kb-doc-title">📄 Security &amp; Compliance FAQ</div>
+            We are SOC 2 Type II certified. All data is encrypted at rest (AES-256) and in transit (TLS 1.3). GDPR-compliant. Data is stored in EU-West-1 and US-East-1 regions. We perform annual penetration testing.
+          </div>
+        </div>
+
+        <div class="sim-query-wrap">
+          <select class="sim-select" id="sim-select">
+            <option value="">— Select a question —</option>
+            <option value="refund">How do I get a refund?</option>
+            <option value="pricing">How much does the Growth plan cost?</option>
+            <option value="onboarding">What happens in my first week?</option>
+            <option value="security">Is the product GDPR compliant?</option>
+            <option value="trial">Is there a free trial?</option>
+          </select>
+          <button class="sim-btn" onclick="runSim()">Run RAG →</button>
+        </div>
+
+        <div class="sim-result" id="sim-result">
+          <div class="sim-step-label">Retrieved chunks → LLM answer</div>
+          <div class="sim-answer" id="sim-answer"></div>
+          <div class="sim-sources" id="sim-sources"></div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <h2 id="s5">Vector Databases: Where the Embeddings Live</h2>
+      <p>A vector database is optimised for one thing: finding the N nearest vectors to a query vector, extremely fast, across millions of stored vectors. This is called approximate nearest neighbour (ANN) search.</p>
+
+      <div class="vdb-grid">
+        <div class="vdb-card">
+          <div class="vdb-name">Pinecone</div>
+          <div class="vdb-type">Fully managed cloud · Free tier</div>
+          <div class="vdb-desc">The most popular hosted vector DB. Scales without infrastructure management. Great for production apps where you don't want to manage servers.</div>
+        </div>
+        <div class="vdb-card">
+          <div class="vdb-name">Weaviate</div>
+          <div class="vdb-type">Open-source · Self-hosted or cloud</div>
+          <div class="vdb-desc">Combines vector search with traditional filtering. Open-source means you can self-host for full data control. Strong GraphQL API.</div>
+        </div>
+        <div class="vdb-card">
+          <div class="vdb-name">Chroma</div>
+          <div class="vdb-type">Open-source · Local-first</div>
+          <div class="vdb-desc">Simplest to get started with. Runs in-memory or on disk, no server required. Ideal for prototyping RAG systems before production.</div>
+        </div>
+        <div class="vdb-card">
+          <div class="vdb-name">pgvector</div>
+          <div class="vdb-type">Postgres extension · Free</div>
+          <div class="vdb-desc">Adds vector search to PostgreSQL. If you already use Postgres, this is the path of least resistance — no new database to manage.</div>
+        </div>
+        <div class="vdb-card">
+          <div class="vdb-name">Qdrant</div>
+          <div class="vdb-type">Open-source · Fast</div>
+          <div class="vdb-desc">Written in Rust for performance. Strong filtering capabilities — search by vector similarity plus metadata conditions simultaneously.</div>
+        </div>
+        <div class="vdb-card">
+          <div class="vdb-name">FAISS (Meta)</div>
+          <div class="vdb-type">Open-source library · No server</div>
+          <div class="vdb-desc">Facebook AI Similarity Search. A library, not a database — runs in-process. Extremely fast for research and when you want full control.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 6 ── -->
+      <h2 id="s6">No-Code and Low-Code RAG Options</h2>
+      <p>You don't need to build a RAG pipeline from scratch. Several tools provide RAG capabilities without requiring any code.</p>
+
+      <div style="display: grid; gap: 0.75rem; margin: 1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">📓</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">NotebookLM (Google)</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Upload PDFs, Google Docs, web URLs, or audio files. Ask questions across all of them. NotebookLM uses RAG under the hood — retrieving relevant passages before answering. Free, no code required. The "Audio Overview" feature turns your documents into a podcast discussion between two AI voices.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">🤖</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">Custom GPTs (OpenAI)</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Upload files to a Custom GPT and enable knowledge retrieval. ChatGPT automatically creates embeddings and performs RAG when users ask questions. No code — configure through a web UI. Limited to the files you upload; not connected to live databases.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">📚</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">Notion AI Q&A</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Ask questions of your entire Notion workspace. Notion AI retrieves relevant pages and answers based on your own content. If your team's knowledge lives in Notion, this is immediately useful with zero setup beyond the AI subscription.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">🔗</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.2rem; font-size:0.9rem;">LangChain / LlamaIndex</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">The two dominant Python frameworks for building RAG pipelines with code. LangChain provides higher-level abstractions for chaining LLM calls. LlamaIndex specialises in data ingestion and retrieval for RAG. Both have extensive documentation and templates — if you want to build a custom RAG system, start here.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 7 ── -->
+      <h2 id="s7">RAG vs. Fine-Tuning vs. Big Context: When to Use What</h2>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; overflow:hidden; margin:1.5rem 0;">
+        <table class="when-table">
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>How it works</th>
+              <th>Best for</th>
+              <th>Tradeoffs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">RAG</td>
+              <td>Retrieve relevant chunks at query time and inject into context</td>
+              <td>Large, updatable knowledge bases; company docs; personal notes; support bots</td>
+              <td>Retrieval quality depends on chunking and embedding quality. Can miss context that spans documents.</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Fine-tuning</td>
+              <td>Train the model on domain-specific data so knowledge is baked in</td>
+              <td>Specific tone/style, domain vocabulary, highly specialised tasks where the model needs to "think differently"</td>
+              <td>Expensive, slow to update as knowledge changes, can cause catastrophic forgetting of general knowledge. Rarely needed for knowledge retrieval tasks.</td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Big context window</td>
+              <td>Put everything in the context and let the model find what's relevant</td>
+              <td>Small-to-medium document sets (up to ~100 pages), when retrieval precision matters less than coverage</td>
+              <td>Slow and expensive at scale. Works well for one-off analysis; impractical for high-volume query systems.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">The most common mistake</div>
+          <div class="callout-text">Teams reach for fine-tuning when they actually need RAG. Fine-tuning is for changing <em>how</em> the model reasons or responds. RAG is for giving it access to <em>specific knowledge</em> it doesn't have. If the problem is "the model doesn't know our documents," the answer is almost always RAG, not fine-tuning.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 8 ── -->
+      <h2 id="s8">Real-World RAG Examples</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem; margin: 1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:9px; padding:1rem 1.1rem;">
+          <div style="font-size:1rem; margin-bottom:0.4rem;">🎧</div>
+          <div style="font-weight:700; color:#f5f5f5; font-size:0.875rem; margin-bottom:0.3rem;">Customer Support Bot</div>
+          <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55;">Index your product docs, FAQs, and past support tickets. Users ask questions in natural language; the bot retrieves the relevant documentation and answers. Handles 80% of tier-1 tickets automatically.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:9px; padding:1rem 1.1rem;">
+          <div style="font-size:1rem; margin-bottom:0.4rem;">⚖️</div>
+          <div style="font-weight:700; color:#f5f5f5; font-size:0.875rem; margin-bottom:0.3rem;">Legal Research Assistant</div>
+          <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55;">Index case law, statutes, and internal precedents. Lawyers query in plain English: "find cases where the court ruled on fair use for training data." The system retrieves the most relevant documents for human review.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:9px; padding:1rem 1.1rem;">
+          <div style="font-size:1rem; margin-bottom:0.4rem;">🧠</div>
+          <div style="font-weight:700; color:#f5f5f5; font-size:0.875rem; margin-bottom:0.3rem;">Personal Knowledge Base</div>
+          <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55;">Connect your Obsidian vault, Notion workspace, or past meeting notes. Ask "what did I decide about the rebrand last March?" and get an answer drawn from your own history — not the model's general knowledge.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:9px; padding:1rem 1.1rem;">
+          <div style="font-size:1rem; margin-bottom:0.4rem;">🏥</div>
+          <div style="font-weight:700; color:#f5f5f5; font-size:0.875rem; margin-bottom:0.3rem;">Clinical Decision Support</div>
+          <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55;">Index clinical guidelines, drug interaction databases, and patient-specific records. Clinicians query for protocol recommendations; RAG pulls current guidelines, reducing the risk of outdated-knowledge errors from the base model.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">The Complete Picture</div>
+          <div class="callout-text">
+            <strong>Embeddings</strong> turn text into searchable meaning-vectors.<br>
+            <strong>Vector databases</strong> store those vectors and find the nearest ones instantly.<br>
+            <strong>RAG</strong> connects retrieval to generation: find relevant chunks, inject into the LLM prompt, get a grounded answer.<br>
+            <strong>No code needed to start:</strong> NotebookLM and Custom GPTs give you RAG today. Build your own when you need more control.<br>
+            <strong>RAG ≠ fine-tuning:</strong> RAG adds knowledge access; fine-tuning changes model behaviour. Different problems, different tools.
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.5rem; margin:2rem 0; text-align:center;">
+        <div style="font-size:1.5rem; margin-bottom:0.75rem;">🎓</div>
+        <div style="font-weight:700; color:#a3e635; font-size:1.1rem; margin-bottom:0.5rem;">You've finished the curriculum.</div>
+        <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.7; max-width:460px; margin:0 auto 1.25rem;">From what AI is to how it reasons, how to build with it, how to stay safe, and how to use it on your own data — you now have genuine fluency in the AI landscape of 2026.</div>
+        <a href="../index.html" style="display:inline-block; background:#a3e635; color:#0a0a0a; font-weight:700; font-size:0.9rem; padding:0.75rem 1.75rem; border-radius:8px; text-decoration:none; transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">← Back to All Modules</a>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">Why context isn't enough</a>
+          <a href="#s2">What embeddings are</a>
+          <a href="#s3">How RAG works</a>
+          <a href="#s4">Interactive simulator</a>
+          <a href="#s5">Vector databases</a>
+          <a href="#s6">No-code RAG options</a>
+          <a href="#s7">RAG vs fine-tuning</a>
+          <a href="#s8">Real-world examples</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~30 min read<br>
+          🔴&nbsp; Advanced<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Tools Covered</div>
+        <div style="font-size:0.82rem; color:#a3a3a3; line-height:2;">
+          NotebookLM<br>
+          Custom GPTs<br>
+          Notion AI<br>
+          LangChain / LlamaIndex<br>
+          Pinecone · Weaviate<br>
+          Chroma · pgvector · Qdrant
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Prev / Final</div>
+        <a href="14-ai-search.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; margin-bottom:0.5rem; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          ← Module 14: AI Search
+        </a>
+        <a href="../index.html" style="display:block; font-size:0.82rem; color:#a3e635; line-height:1.5; font-weight:600; transition:opacity 0.15s;" onmouseover="this.style.opacity='0.75'" onmouseout="this.style.opacity='1'">
+          🎓 Back to Hub
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- /content-wrap -->
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="14-ai-search.html" class="fnav-prev">← Module 14: AI Search</a>
+      <a href="../index.html" class="fnav-next">🎓 Back to Hub</a>
+    </div>
+  </div>
+
+  <script>
+    // ── Progress bar ──
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // ── Sidebar TOC ──
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── RAG Simulator ──
+    const SIM_DATA = {
+      refund: {
+        docs: [0],
+        answer: 'Based on the <span class="sim-highlight">Refund Policy v3.2</span>, all purchases come with a <span class="sim-highlight">30-day money-back guarantee</span>. To request a refund, contact <span class="sim-highlight">support@company.com</span>. Refunds are processed within 5–7 business days. Note that digital products are non-refundable after download.',
+        sources: '📄 Retrieved: Refund Policy v3.2 (similarity score: 0.94)'
+      },
+      pricing: {
+        docs: [2],
+        answer: 'The <span class="sim-highlight">Growth plan costs $99/month</span> and supports up to 25 users. If you pay annually, you receive a <span class="sim-highlight">20% discount</span>. The Growth plan, like all plans, includes a 14-day free trial.',
+        sources: '📄 Retrieved: Product Pricing Sheet (similarity score: 0.97)'
+      },
+      onboarding: {
+        docs: [1],
+        answer: 'Your first week is structured as follows: <span class="sim-highlight">orientation on Monday</span>, <span class="sim-highlight">equipment setup on Tuesday</span>, and introductions to your team lead. Your <span class="sim-highlight">login credentials will be sent to your personal email</span> before day one.',
+        sources: '📄 Retrieved: Onboarding Guide 2026 (similarity score: 0.95)'
+      },
+      security: {
+        docs: [3],
+        answer: 'Yes — the product is <span class="sim-highlight">GDPR compliant</span> and holds <span class="sim-highlight">SOC 2 Type II certification</span>. All data is encrypted at rest (AES-256) and in transit (TLS 1.3). Data is stored in EU-West-1 and US-East-1 regions, and annual penetration testing is performed.',
+        sources: '📄 Retrieved: Security & Compliance FAQ (similarity score: 0.96)'
+      },
+      trial: {
+        docs: [2],
+        answer: 'Yes — <span class="sim-highlight">all plans include a 14-day free trial</span>. This applies to the Starter ($29/mo), Growth ($99/mo), and Enterprise plans. No payment required to start the trial.',
+        sources: '📄 Retrieved: Product Pricing Sheet (similarity score: 0.91)'
+      }
+    };
+
+    function runSim() {
+      const val = document.getElementById('sim-select').value;
+      if (!val) return;
+      const data = SIM_DATA[val];
+
+      // Reset docs
+      document.querySelectorAll('.kb-doc').forEach(d => d.classList.remove('retrieved'));
+      // Highlight retrieved
+      data.docs.forEach(i => document.getElementById('doc-' + i).classList.add('retrieved'));
+
+      // Show answer
+      document.getElementById('sim-answer').innerHTML = data.answer;
+      document.getElementById('sim-sources').textContent = data.sources;
+      document.getElementById('sim-result').classList.add('show');
+    }
+  </script>
+
+</body>
+</html>

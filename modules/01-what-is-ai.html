@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 01: What Is AI, Really? — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding-top: 56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 01 · Beginner · 15 min</p>
+      <h1 class="module-title">What Is AI, Really?</h1>
+      <p class="module-intro">From rules-based programs to large language models — a grounded history and clear-eyed look at what AI actually is, what it isn't, and why right now feels genuinely different from every previous wave of hype.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom: 1px solid #2a2a2a; padding: 2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A 5-minute overview before diving into the reading. Context makes everything click faster.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 01 — What Is AI, Really?
+           Replace VIDEO_ID below with the YouTube ID (the part after ?v= or youtu.be/)
+           Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ → VIDEO_ID = dQw4w9WgXcQ -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "what is AI explained simply" · "brief history of AI for beginners"</div>
+        </div>
+        <!-- PASTE EMBED HERE when ready:
+        <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="What Is AI, Really?" allowfullscreen></iframe>
+        -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <!-- MAIN PROSE -->
+    <article class="prose" id="article">
+
+      <!-- ── SECTION 1 ── -->
+      <h2 id="s1">The Short Answer</h2>
+      <p>AI — Artificial Intelligence — is software that can perform tasks that previously required human judgment. Not because it "thinks" the way you do, but because it has been trained on enormous amounts of human-generated data and learned patterns that let it generalize.</p>
+      <p>That's it. No consciousness. No secret understanding. Just pattern matching at a scale that genuinely surprises people — including the researchers who built it.</p>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">The Key Insight</div>
+          <div class="callout-text">AI doesn't look things up. It doesn't retrieve facts the way a search engine does. It <strong>generates</strong> responses based on patterns learned during training. This single distinction explains almost every weird behavior you've ever seen from an AI model — the brilliance and the confabulation alike.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2 ── -->
+      <h2 id="s2">A Very Brief History</h2>
+      <p>To understand where we are, it helps to know how we got here. There have been three major eras — and we're living through the start of a fourth.</p>
+
+      <!-- Timeline infographic -->
+      <div class="infographic-wrap" style="margin: 1.75rem 0;">
+        <div style="padding: 1.5rem 1.75rem;">
+          <div class="timeline">
+
+            <div class="timeline-item">
+              <div class="timeline-year">1950s – 1980s</div>
+              <div class="timeline-title">Rules-Based Systems</div>
+              <div class="timeline-desc">Explicit <em>if/then</em> logic. Expert systems, chess engines, early spell checkers. Useful in narrow domains, catastrophically brittle outside them.</div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-year">1980s – 2010s</div>
+              <div class="timeline-title">Machine Learning</div>
+              <div class="timeline-desc">Instead of hard-coded rules, systems learn from data. Feed thousands of spam emails, and the model learns to classify them. Works for images, recommendations, fraud detection — but still needs humans to define features.</div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-year">2012 – 2022</div>
+              <div class="timeline-title">Deep Learning</div>
+              <div class="timeline-desc">Neural networks with many layers learn features automatically. AlexNet crushes image recognition in 2012. AlphaGo beats world Go champions in 2016. The <strong>Transformer</strong> architecture arrives in 2017 and changes everything.</div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-year">2022 – Now</div>
+              <div class="timeline-title">Large Language Models &amp; General-Purpose AI</div>
+              <div class="timeline-desc">ChatGPT launches November 2022. A hundred million users in two months. Models trained on the internet start demonstrating emergent capabilities nobody explicitly programmed — translation, code, reasoning, creativity. The interface is now natural language: anyone who can type can use these tools.</div>
+            </div>
+
+          </div>
+        </div>
+        <div class="infographic-caption">AI development timeline — three eras, one step-change</div>
+      </div>
+
+      <!-- ── SECTION 3 ── -->
+      <h2 id="s3">What AI Is (and Isn't)</h2>
+      <p>Decades of science fiction have primed us to see AI as one of two things: obedient robot servants or existential threats. Real AI in 2026 is neither.</p>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">The Sci-Fi Trap</div>
+          <div class="callout-text">Current AI models are extraordinarily capable at language, reasoning, and pattern recognition. They are also inconsistent, confidently wrong, unable to verify their own outputs, and have no memory between sessions unless explicitly given one. Keep both halves of that sentence in your head at the same time.</div>
+        </div>
+      </div>
+
+      <p>A more useful mental model: think of a large language model as an incredibly well-read person who has absorbed the text of the entire internet — billions of books, articles, code repos, forums — but can only communicate one word at a time, always choosing the most statistically likely next word given everything said so far.</p>
+      <p>That model explains why LLMs are so fluent, so fast, and so often confidently wrong. They're completing patterns, not consulting a database of facts.</p>
+
+      <div class="pull-quote">
+        <p>"The model doesn't know what it doesn't know. It will generate a plausible-sounding answer whether or not one exists."</p>
+      </div>
+
+      <!-- ── SECTION 4 ── -->
+      <h2 id="s4">Narrow AI vs. General AI</h2>
+      <p>Everything that exists today — every product, every API, every model — is <strong>narrow AI</strong>: systems trained for a specific type of task.</p>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>What It Can Do</th>
+            <th>Examples</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-accent">Narrow AI</td>
+            <td>One domain extremely well</td>
+            <td>GPT-5.2 (language), AlphaFold (proteins), Midjourney/Flux (images)</td>
+          </tr>
+          <tr>
+            <td style="color:#60a5fa; font-weight:600;">AGI</td>
+            <td>Any cognitive task a human can do</td>
+            <td>Doesn't exist yet. Genuinely contested timeline.</td>
+          </tr>
+          <tr>
+            <td style="color:#f87171; font-weight:600;">ASI</td>
+            <td>Exceeds human ability in every domain</td>
+            <td>Theoretical. Not a 2026 concern.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>The debate about how close we are to AGI is genuine — and genuinely contested. Some leading researchers think it's decades away. Others are on record saying it's within years. The honest answer is: nobody knows. What's not contested is that today's systems are narrow, and the gap between "narrow but very capable" and "general" is still real.</p>
+
+      <div class="callout callout-deeper">
+        <span class="callout-icon">🔍</span>
+        <div class="callout-body">
+          <div class="callout-title">Go Deeper</div>
+          <div class="callout-text">Andrej Karpathy's talk <em>State of GPT</em> is the clearest technical explanation of how modern language models work — by someone who helped build them. It's on YouTube and worth watching after this module.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <h2 id="s5">Why Right Now Feels Different</h2>
+      <p>AI hype has a history of peaks and troughs — "AI winters" where funding dried up because promises exceeded reality. Why is this cycle different?</p>
+
+      <p>Three things converged between 2022 and 2026:</p>
+
+      <div style="display:grid; gap:1rem; margin: 1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem 1.5rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.5rem; flex-shrink:0; font-weight:900; font-variant-numeric:tabular-nums;">01</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; margin-bottom:0.35rem;">Scale produced emergence</div>
+            <div style="font-size:0.9rem; color:#a3a3a3; line-height:1.65;">Models trained on trillions of tokens developed capabilities nobody explicitly programmed — translation, code generation, multi-step reasoning. Bigger models weren't just better at the same things. They started doing <em>new</em> things.</div>
+          </div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem 1.5rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.5rem; flex-shrink:0; font-weight:900; font-variant-numeric:tabular-nums;">02</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; margin-bottom:0.35rem;">The interface became language</div>
+            <div style="font-size:0.9rem; color:#a3a3a3; line-height:1.65;">Previous AI required code, APIs, or specialized tooling. Natural language as an interface means anyone who can type can now use these tools effectively. The barrier to entry dropped to nearly zero.</div>
+          </div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem 1.5rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.5rem; flex-shrink:0; font-weight:900; font-variant-numeric:tabular-nums;">03</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; margin-bottom:0.35rem;">Improvement speed is unprecedented</div>
+            <div style="font-size:0.9rem; color:#a3a3a3; line-height:1.65;">The gap between GPT-3 (impressive, limited) and GPT-4 (genuinely useful for hard tasks) closed in under two years. Claude 2 to Claude Opus 4.6 represented a similar leap. The curve hasn't flattened.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">3 Things to Take Away</div>
+          <div class="callout-text">
+            <strong>1.</strong> AI generates — it doesn't look things up.<br>
+            <strong>2.</strong> Everything today is narrow AI. AGI is a separate, unsolved problem.<br>
+            <strong>3.</strong> This wave is different because of scale, natural language interfaces, and pace of improvement.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">The short answer</a>
+          <a href="#s2">A brief history</a>
+          <a href="#s3">What AI is (and isn't)</a>
+          <a href="#s4">Narrow AI vs. General AI</a>
+          <a href="#s5">Why right now feels different</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~15 min read<br>
+          🟢&nbsp; Beginner<br>
+          📄&nbsp; Article + Video
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Up Next</div>
+        <a href="02-how-llms-work.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 02: How LLMs Actually Work →
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- /content-wrap -->
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="../index.html" class="fnav-prev">← Hub</a>
+      <a href="02-how-llms-work.html" class="fnav-next">Module 02: How LLMs Actually Work →</a>
+    </div>
+  </div>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // Sidebar active section highlight
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+  </script>
+
+</body>
+</html>

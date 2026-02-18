@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 10c: VS Code and the Dev Environment — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ── VS Code Zone Diagram ── */
+    .vscode-diagram {
+      position: relative;
+      background: #1e1e1e;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: 'Inter', monospace;
+      user-select: none;
+      margin: 1.5rem 0;
+    }
+    /* Title bar */
+    .vsc-titlebar {
+      background: #323233;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .vsc-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .vsc-dot.red    { background: #ff5f57; }
+    .vsc-dot.yellow { background: #febc2e; }
+    .vsc-dot.green  { background: #28c840; }
+    .vsc-title-text {
+      flex: 1;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #999;
+    }
+    /* Main layout */
+    .vsc-body {
+      display: flex;
+      height: 380px;
+    }
+    /* Activity bar */
+    .vsc-activity {
+      width: 48px;
+      background: #333333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .vsc-activity:hover, .vsc-activity.zone-active { background: #2a2a2a; }
+    .vsc-act-icon {
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      color: #858585;
+      transition: color 0.2s, background 0.2s;
+    }
+    .vsc-act-icon:hover, .zone-active .vsc-act-icon { color: #cccccc; background: rgba(255,255,255,0.06); }
+    /* Side panel */
+    .vsc-sidepanel {
+      width: 200px;
+      background: #252526;
+      border-right: 1px solid #3a3a3a;
+      padding: 8px 0;
+      cursor: pointer;
+      transition: background 0.2s;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .vsc-sidepanel:hover, .vsc-sidepanel.zone-active { background: #1e1e1e; }
+    .vsc-panel-title {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #bbb;
+      padding: 4px 14px 8px;
+      font-weight: 600;
+    }
+    .vsc-file-tree { padding: 0 8px; }
+    .vsc-file-row {
+      display: flex; align-items: center; gap: 6px;
+      padding: 2px 6px; border-radius: 3px;
+      font-size: 0.72rem; color: #ccc;
+    }
+    .vsc-file-row.folder { color: #e0c097; }
+    .vsc-file-row.active-file { background: #37373d; }
+    .vsc-file-icon { font-size: 0.7rem; flex-shrink: 0; }
+    /* Editor area */
+    .vsc-editor {
+      flex: 1;
+      background: #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: background 0.2s;
+      overflow: hidden;
+    }
+    .vsc-editor:hover, .vsc-editor.zone-active { background: #1a1a1a; }
+    .vsc-tabs {
+      display: flex;
+      background: #252526;
+      border-bottom: 1px solid #3a3a3a;
+      flex-shrink: 0;
+    }
+    .vsc-tab {
+      padding: 6px 14px;
+      font-size: 0.7rem;
+      border-right: 1px solid #3a3a3a;
+    }
+    .vsc-tab.active-tab { background: #1e1e1e; color: #ccc; border-top: 1px solid #a3e635; }
+    .vsc-tab.inactive-tab { background: #2d2d2d; color: #777; }
+    .vsc-code-area {
+      flex: 1;
+      padding: 10px 16px;
+      font-size: 0.72rem;
+      font-family: 'Courier New', monospace;
+      line-height: 1.65;
+      overflow: hidden;
+    }
+    .code-line { display: flex; gap: 16px; }
+    .code-ln { color: #555; min-width: 18px; text-align: right; font-size: 0.68rem; }
+    .code-kw   { color: #569cd6; }
+    .code-fn   { color: #dcdcaa; }
+    .code-str  { color: #ce9178; }
+    .code-cmt  { color: #6a9955; font-style: italic; }
+    .code-punct { color: #d4d4d4; }
+    .code-var  { color: #9cdcfe; }
+    /* Terminal panel */
+    .vsc-terminal {
+      height: 100px;
+      background: #1e1e1e;
+      border-top: 1px solid #3a3a3a;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .vsc-terminal:hover, .vsc-terminal.zone-active { background: #191919; }
+    .vsc-term-tabs {
+      display: flex;
+      background: #252526;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .vsc-term-tab {
+      padding: 4px 12px;
+      font-size: 0.68rem;
+      color: #aaa;
+    }
+    .vsc-term-tab.active-tt { border-top: 1px solid #a3e635; color: #ccc; background: #1e1e1e; }
+    .vsc-term-body { padding: 6px 14px; font-family: 'Courier New', monospace; font-size: 0.7rem; }
+    .term-line { color: #ccc; line-height: 1.6; }
+    .term-prompt { color: #a3e635; }
+    .term-cmd { color: #ccc; }
+    .term-out { color: #888; }
+    /* Status bar */
+    .vsc-statusbar {
+      height: 22px;
+      background: #007acc;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+    .vsc-statusbar:hover, .vsc-statusbar.zone-active { filter: brightness(1.2); }
+    .vsc-status-item { font-size: 0.62rem; color: rgba(255,255,255,0.85); }
+
+    /* Zone info panel */
+    .zone-info-panel {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 0.75rem;
+      min-height: 90px;
+      transition: all 0.2s;
+    }
+    .zone-info-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #a3e635;
+      margin-bottom: 0.35rem;
+    }
+    .zone-info-shortcut {
+      display: inline-block;
+      background: #1c1c1c;
+      border: 1px solid #3a3a3a;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #a3e635;
+      margin-bottom: 0.4rem;
+    }
+    .zone-info-text {
+      font-size: 0.85rem;
+      color: #a3a3a3;
+      line-height: 1.6;
+    }
+    .zone-hint {
+      font-size: 0.78rem;
+      color: #525252;
+      font-style: italic;
+    }
+
+    /* Terminal cheat sheet */
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+    }
+    .cheat-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #525252;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .cheat-table td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid #1c1c1c;
+      font-size: 0.875rem;
+      color: #a3a3a3;
+      line-height: 1.5;
+      vertical-align: top;
+    }
+    .cheat-table tr:last-child td { border-bottom: none; }
+    .cheat-table tr:hover td { background: #141414; }
+    .cmd-cell { font-family: monospace; color: #a3e635; font-size: 0.82rem; white-space: nowrap; }
+    .cmd-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      background: #1c1c1c;
+      border: 1px solid #2a2a2a;
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: #60a5fa;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .cmd-badge.mac { color: #a3e635; }
+
+    /* Tool comparison */
+    .tool-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .tool-compare-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .tool-compare-card:hover { border-color: #3a3a3a; }
+    .tc-name {
+      font-weight: 700;
+      color: #f5f5f5;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+    .tc-type {
+      font-size: 0.72rem;
+      color: #525252;
+      margin-bottom: 0.75rem;
+    }
+    .tc-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .tc-desc { font-size: 0.82rem; color: #a3a3a3; line-height: 1.55; margin-top: 0.6rem; }
+    .tc-best { font-size: 0.78rem; color: #a3e635; margin-top: 0.5rem; }
+
+    /* IDE image placeholder */
+    .img-placeholder {
+      width: 100%;
+      background: #0f0f0f;
+      border: 2px dashed #2a2a2a;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .img-placeholder-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.4; }
+    .img-placeholder-label {
+      font-size: 0.82rem;
+      color: #525252;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .img-placeholder-hint { font-size: 0.75rem; color: #3a3a3a; }
+
+    /* Shift happening callout */
+    .shift-box {
+      background: linear-gradient(135deg, #0f1a0f 0%, #141414 100%);
+      border: 1px solid #2a3a2a;
+      border-left: 4px solid #a3e635;
+      border-radius: 0 10px 10px 0;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .shift-title { font-weight: 700; color: #a3e635; margin-bottom: 0.4rem; font-size: 0.9rem; }
+    .shift-text { font-size: 0.875rem; color: #a3a3a3; line-height: 1.65; }
+
+    /* Print-optimized cheat sheet */
+    @media print {
+      .site-nav, .module-header, #video-section, .module-footer-nav, #progress-bar,
+      .sidebar, .callout-video { display: none !important; }
+      .content-wrap { display: block !important; max-width: 100% !important; }
+      article.prose { max-width: 100% !important; }
+      h1 { font-size: 1.5rem !important; }
+      body { background: white !important; color: black !important; }
+      .cheat-table th, .cheat-table td { color: #333 !important; border-color: #ccc !important; }
+      .cmd-cell { color: #005500 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding-top: 56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 10c · Beginner · 20 min</p>
+      <h1 class="module-title">VS Code and the Developer Environment</h1>
+      <p class="module-intro">Almost every AI coding tool — Cursor, Windsurf, GitHub Copilot, Replit — shares the same basic layout. Learn it once and it transfers everywhere. This is a practical orientation, not a deep dive.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div id="video-section" style="background:#0d0d0d; border-bottom: 1px solid #2a2a2a; padding: 2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A screen-recorded walkthrough of VS Code with callouts for each zone — then Cursor side-by-side to show the layout is identical.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 10c — VS Code and the Dev Environment
+           Replace VIDEO_ID below with the YouTube ID (the part after ?v= or youtu.be/)
+           Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ → VIDEO_ID = dQw4w9WgXcQ -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "VS Code tutorial for beginners" · "Cursor IDE walkthrough 2026"</div>
+        </div>
+        <!-- PASTE EMBED HERE when ready:
+        <div class="yt-lite" id="yt-10c"
+          style="background-image:url('https://i.ytimg.com/vi/VIDEO_ID/hqdefault.jpg');"
+          onclick="var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/VIDEO_ID?autoplay=1';f.allow='autoplay;encrypted-media';f.allowFullscreen=true;f.style='position:absolute;inset:0;width:100%;height:100%;border:none';this.innerHTML='';this.appendChild(f);">
+          <div class="yt-play"><svg viewBox="0 0 68 48"><path d="M66.5 7.7c-.8-2.9-3-5.2-5.9-6C55.8 0 34 0 34 0S12.2 0 7.4 1.7c-2.9.8-5.1 3.1-5.9 6C0 12.5 0 24 0 24s0 11.5 1.5 16.3c.8 2.9 3 5.2 5.9 6C12.2 48 34 48 34 48s21.8 0 26.6-1.7c2.9-.8 5.1-3.1 5.9-6C68 35.5 68 24 68 24s0-11.5-1.5-16.3z" fill="#ff0000"/><path d="M45 24 27 14v20" fill="#fff"/></svg></div>
+          <span class="yt-title">VS Code and the Developer Environment</span>
+        </div>
+        <a href="https://www.youtube.com/watch?v=VIDEO_ID" class="yt-link-btn" target="_blank">▶ Watch on YouTube</a>
+        -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <!-- MAIN PROSE -->
+    <article class="prose" id="article">
+
+      <!-- ── SECTION 1 ── -->
+      <h2 id="s1">Why VS Code Is the Starting Point</h2>
+      <p>VS Code (Visual Studio Code) is a free code editor made by Microsoft. It's the most popular editor in the world — and nearly every AI coding tool is either built directly on top of it, forked from it, or deliberately mirrors its interface.</p>
+      <p>This means learning VS Code once gives you a head start in Cursor, Windsurf, GitHub Copilot, and most other tools you'll encounter. The zones, the shortcuts, and the mental model all transfer.</p>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">Download VS Code Free</div>
+          <div class="callout-text">Get it at <strong>code.visualstudio.com</strong> — Windows, Mac, and Linux. No account required. Opens in seconds after install.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2 ── -->
+      <h2 id="s2">The Five Zones — Interactive Diagram</h2>
+      <p>VS Code has five distinct areas. Hover over each zone in the diagram below to learn what it does and how to access it.</p>
+
+      <!-- Interactive VS Code diagram -->
+      <div class="vscode-diagram" id="vscode-diag">
+        <!-- Title bar -->
+        <div class="vsc-titlebar">
+          <div class="vsc-dot red"></div>
+          <div class="vsc-dot yellow"></div>
+          <div class="vsc-dot green"></div>
+          <div class="vsc-title-text">index.html — ai-2026 — Visual Studio Code</div>
+        </div>
+
+        <!-- Body row -->
+        <div class="vsc-body">
+
+          <!-- ZONE 1: Activity Bar -->
+          <div class="vsc-activity" id="zone-activity"
+               onmouseenter="setZone('activity')" onmouseleave="clearZone()">
+            <div class="vsc-act-icon">📁</div>
+            <div class="vsc-act-icon">🔍</div>
+            <div class="vsc-act-icon">⎇</div>
+            <div class="vsc-act-icon">🧩</div>
+            <div class="vsc-act-icon" style="margin-top:auto;">⚙️</div>
+          </div>
+
+          <!-- ZONE 2: Side Panel -->
+          <div class="vsc-sidepanel" id="zone-sidepanel"
+               onmouseenter="setZone('sidepanel')" onmouseleave="clearZone()">
+            <div class="vsc-panel-title">Explorer</div>
+            <div class="vsc-file-tree">
+              <div class="vsc-file-row folder">📂 ai-2026</div>
+              <div class="vsc-file-row" style="padding-left:18px;">📂 modules</div>
+              <div class="vsc-file-row active-file" style="padding-left:32px;">📄 index.html</div>
+              <div class="vsc-file-row" style="padding-left:32px; color:#777;">📄 01-what-is-ai.html</div>
+              <div class="vsc-file-row" style="padding-left:32px; color:#777;">📄 02-how-llms-work.html</div>
+              <div class="vsc-file-row" style="padding-left:18px; color:#777;">📄 style.css</div>
+              <div class="vsc-file-row" style="margin-top:8px; color:#666; font-size:0.68rem; padding-left:8px;">OUTLINE</div>
+            </div>
+          </div>
+
+          <!-- ZONE 3: Editor (wraps code + terminal) -->
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+
+            <!-- Editor tabs + code -->
+            <div class="vsc-editor" id="zone-editor"
+                 onmouseenter="setZone('editor')" onmouseleave="clearZone()">
+              <div class="vsc-tabs">
+                <div class="vsc-tab active-tab">index.html ✕</div>
+                <div class="vsc-tab inactive-tab">style.css ✕</div>
+                <div class="vsc-tab inactive-tab" style="color:#555;">10c-vscode…html ✕</div>
+              </div>
+              <div class="vsc-code-area">
+                <div class="code-line"><span class="code-ln">1</span><span><span class="code-kw">&lt;!DOCTYPE</span> <span class="code-var">html</span><span class="code-kw">&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">2</span><span><span class="code-kw">&lt;html</span> <span class="code-var">lang</span>=<span class="code-str">"en"</span><span class="code-kw">&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">3</span><span><span class="code-kw">&lt;head&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">4</span><span style="padding-left:12px;"><span class="code-kw">&lt;title&gt;</span><span class="code-punct">AI in 2026</span><span class="code-kw">&lt;/title&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">5</span><span><span class="code-kw">&lt;/head&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">6</span><span><span class="code-kw">&lt;body&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">7</span><span style="padding-left:12px;"><span class="code-cmt">&lt;!-- Module hub --&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">8</span><span style="padding-left:12px;"><span class="code-kw">&lt;div</span> <span class="code-var">class</span>=<span class="code-str">"hero"</span><span class="code-kw">&gt;</span></span></div>
+                <div class="code-line"><span class="code-ln">9</span><span style="padding-left:24px;"><span class="code-kw">&lt;h1&gt;</span><span class="code-punct">AI in 2026</span><span class="code-kw">&lt;/h1&gt;</span></span></div>
+              </div>
+            </div>
+
+            <!-- ZONE 4: Terminal -->
+            <div class="vsc-terminal" id="zone-terminal"
+                 onmouseenter="setZone('terminal')" onmouseleave="clearZone()">
+              <div class="vsc-term-tabs">
+                <div class="vsc-term-tab active-tt">TERMINAL</div>
+                <div class="vsc-term-tab">PROBLEMS</div>
+                <div class="vsc-term-tab">OUTPUT</div>
+                <div style="margin-left:auto; padding: 4px 10px; font-size:0.68rem; color:#555;">⊕ ✕</div>
+              </div>
+              <div class="vsc-term-body">
+                <div class="term-line"><span class="term-prompt">~/ai-2026</span> <span class="term-cmd">$ npm run dev</span></div>
+                <div class="term-line" style="color:#555;">  > Starting dev server...</div>
+                <div class="term-line"><span class="term-out">  ✓ Local: http://localhost:3000</span></div>
+                <div class="term-line"><span class="term-prompt">~/ai-2026</span> <span style="color:#555;">█</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ZONE 5: Status Bar -->
+        <div class="vsc-statusbar" id="zone-statusbar"
+             onmouseenter="setZone('statusbar')" onmouseleave="clearZone()">
+          <div class="vsc-status-item">⎇ main</div>
+          <div class="vsc-status-item">⚠ 0 Ⓔ 0</div>
+          <div style="flex:1;"></div>
+          <div class="vsc-status-item">HTML</div>
+          <div class="vsc-status-item">UTF-8</div>
+          <div class="vsc-status-item">Ln 9, Col 28</div>
+        </div>
+      </div>
+
+      <!-- Zone info panel -->
+      <div class="zone-info-panel" id="zone-info">
+        <div class="zone-hint">← Hover over any zone in the diagram above</div>
+      </div>
+
+      <p style="margin-top:1.5rem;">Let's walk through each zone:</p>
+
+      <div style="display:grid; gap:0.75rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">1</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem;">Activity Bar <span style="font-weight:400; color:#525252;">(far-left strip)</span></div>
+            <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Icons for switching between major views: File Explorer, Search, Git Source Control, Extensions, and Debugger. Click an icon to expand that panel. It's a mode switcher.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">2</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem;">Side Panel <span style="font-weight:400; color:#525252;">(left panel)</span></div>
+            <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Expands when you click an Activity Bar icon. The File Explorer lives here — a tree view of your project's folders and files. This is where you navigate. Click any file to open it in the editor.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">3</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem;">Editor <span style="font-weight:400; color:#525252;">(center, the main area)</span></div>
+            <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Where you write and read code. Multiple files open as tabs across the top. You can split the editor vertically or horizontally to view two files side-by-side — essential when you're working between HTML and CSS.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">4</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem;">Terminal <span style="font-weight:400; color:#525252;">(bottom panel)</span></div>
+            <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">A full command-line interface built into the editor. Open it with <code>Ctrl+`</code> (Windows/Linux) or <code>Cmd+`</code> (Mac). Run commands here: install packages, start dev servers, run scripts. In AI coding tools, this is also where you watch the AI execute things.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">5</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem;">Status Bar <span style="font-weight:400; color:#525252;">(very bottom strip)</span></div>
+            <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Shows: current Git branch, errors/warnings count, file type, cursor position, and encoding. Easy to ignore most of the time — occasionally essential when something isn't working and you need to check you're on the right branch or file type.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 3 ── -->
+      <h2 id="s3">The Command Palette — The One Shortcut to Rule Them All</h2>
+      <p>If you learn only one thing about VS Code, make it this:</p>
+
+      <div style="background:#0f0f0f; border:1px solid #2a2a2a; border-radius:10px; padding:1.5rem; margin:1.5rem 0; text-align:center;">
+        <div style="font-family:monospace; font-size:1.1rem; margin-bottom:0.75rem;">
+          <span style="background:#1c1c1c; border:1px solid #3a3a3a; border-radius:5px; padding:4px 12px; color:#a3e635;">Cmd+Shift+P</span>
+          <span style="color:#525252; margin:0 0.75rem;">Mac</span>
+          <span style="background:#1c1c1c; border:1px solid #3a3a3a; border-radius:5px; padding:4px 12px; color:#a3e635;">Ctrl+Shift+P</span>
+          <span style="color:#525252; margin:0 0.75rem;">Windows/Linux</span>
+        </div>
+        <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6; max-width:480px; margin:0 auto;">Opens the Command Palette: a searchable menu of <em>everything</em> VS Code can do. If you don't know where something is in the UI, open this and type it. Format document. Toggle word wrap. Open settings. Split editor. All of it is here.</div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">The > prefix matters</div>
+          <div class="callout-text">The Command Palette opens with <code>&gt;</code> already typed — meaning it's searching for commands. Delete the <code>&gt;</code> and it switches to file search mode. This is how you quickly jump to any file by name without using the file tree.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4 ── -->
+      <h2 id="s4">Extensions — VS Code's Superpower</h2>
+      <p>Extensions add capabilities to VS Code: language support, formatters, AI tools, Git visualizers, themes. You install them from the Extensions panel (click the puzzle piece icon in the Activity Bar, or press <code>Ctrl+Shift+X</code>).</p>
+
+      <p>The ones worth knowing about:</p>
+
+      <div style="display:grid; gap:0.6rem; margin:1.25rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.9rem 1.1rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">✨</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">Prettier</div>
+            <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55; margin-top:0.2rem;">Auto-formats your code on save — consistent indentation, quote style, spacing. Set it and forget it. Prevents ugly formatting from AI-generated code.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.9rem 1.1rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">🔎</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">ESLint</div>
+            <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55; margin-top:0.2rem;">Catches JavaScript and TypeScript errors before you run the code. Underlines problems in red directly in the editor. Critical when reviewing AI-generated JS.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.9rem 1.1rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">🔀</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">GitLens</div>
+            <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55; margin-top:0.2rem;">Shows Git history inline — who changed which line, when, and in which commit. Makes understanding a codebase's history much faster.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.9rem 1.1rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="font-size:1.1rem; flex-shrink:0;">🤖</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">Your AI extension</div>
+            <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.55; margin-top:0.2rem;">GitHub Copilot, Continue, or Codeium — whichever you use. These add an AI chat panel and inline code suggestions. If you're using Cursor or Windsurf, AI is already built in.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <h2 id="s5">AI Tools: The Landscape in 2026</h2>
+      <p>All these tools trace their DNA to VS Code. Understanding VS Code means you already understand the skeleton of all of them.</p>
+
+      <div class="tool-compare-grid">
+
+        <div class="tool-compare-card">
+          <div class="tc-name">Cursor</div>
+          <div class="tc-type">VS Code fork</div>
+          <span class="tc-tag" style="background:#1a2a1a; color:#a3e635;">Most Popular</span>
+          <span class="tc-tag" style="background:#1a1a2a; color:#60a5fa;">Paid Tier</span>
+          <div class="tc-desc">VS Code fork with AI deeply baked in. Cursor has full awareness of your entire project — not just the file you're in — so it can edit across multiple files in one operation. The <code>Composer</code> feature lets you describe a feature and watch it implement it.</div>
+          <div class="tc-best">Best for: developers who want the most capable AI editor</div>
+        </div>
+
+        <div class="tool-compare-card">
+          <div class="tc-name">Windsurf</div>
+          <div class="tc-type">VS Code fork by Codeium</div>
+          <span class="tc-tag" style="background:#1a2a1a; color:#a3e635;">Free Tier</span>
+          <span class="tc-tag" style="background:#2a1a1a; color:#f87171;">Agentic</span>
+          <div class="tc-desc">Similar to Cursor in capability. The "Cascade" agent can reason about multi-step tasks and take autonomous action across your codebase. Strong free tier makes it accessible. Slightly newer than Cursor, moving fast.</div>
+          <div class="tc-best">Best for: developers who want Cursor-level power with a free option</div>
+        </div>
+
+        <div class="tool-compare-card">
+          <div class="tc-name">GitHub Copilot</div>
+          <div class="tc-type">VS Code extension</div>
+          <span class="tc-tag" style="background:#1a1a2a; color:#60a5fa;">Extension</span>
+          <span class="tc-tag" style="background:#2a201a; color:#f59e0b;">Microsoft</span>
+          <div class="tc-desc">The original mainstream AI coding tool. Adds inline suggestions (as you type) and a chat panel. Deeply integrated into GitHub's workflow — pull request summaries, code review, etc. Good if you're already on the GitHub + Microsoft ecosystem.</div>
+          <div class="tc-best">Best for: teams already using GitHub Enterprise or VS Code natively</div>
+        </div>
+
+        <div class="tool-compare-card">
+          <div class="tc-name">Replit</div>
+          <div class="tc-type">Browser-based IDE</div>
+          <span class="tc-tag" style="background:#1a2a1a; color:#a3e635;">No Install</span>
+          <span class="tc-tag" style="background:#1a1a2a; color:#60a5fa;">Cloud Run</span>
+          <div class="tc-desc">A complete dev environment that runs entirely in your browser. No local install, no setup. Built-in AI assistant can scaffold projects, explain errors, and run code. The tradeoff: slower than local, less control, internet-dependent.</div>
+          <div class="tc-best">Best for: beginners, quick prototypes, or environments where you can't install software</div>
+        </div>
+
+        <div class="tool-compare-card" style="border-color: #2a3a2a;">
+          <div class="tc-name">Claude Code</div>
+          <div class="tc-type">Terminal-based AI agent</div>
+          <span class="tc-tag" style="background:#1a2a1a; color:#a3e635;">Agentic</span>
+          <span class="tc-tag" style="background:#2a1a1a; color:#f87171;">No IDE</span>
+          <div class="tc-desc">Operates directly in your terminal and file system — no IDE required. Claude reads your codebase, runs commands, runs tests, and iterates without you touching the keyboard. Fundamentally different model: you describe a goal and review the result.</div>
+          <div class="tc-best">Best for: experienced developers comfortable in the terminal; large multi-file tasks</div>
+        </div>
+
+        <div class="tool-compare-card">
+          <div class="tc-name">Bolt / v0</div>
+          <div class="tc-type">Web-based scaffolding</div>
+          <span class="tc-tag" style="background:#1a2a1a; color:#a3e635;">Fast Start</span>
+          <span class="tc-tag" style="background:#1a1a2a; color:#60a5fa;">No Setup</span>
+          <div class="tc-desc">Describe a UI in plain English, get a working React/Next.js scaffold instantly. Great for kicking off a project's front end or rapidly prototyping. Less suited for iterative development on a complex existing codebase.</div>
+          <div class="tc-best">Best for: starting a new project fast; designers who want to prototype UI ideas</div>
+        </div>
+
+      </div>
+
+      <!-- IDE screenshot placeholder: Cursor vs VS Code -->
+      <div class="img-placeholder" style="min-height: 200px;">
+        <div class="img-placeholder-icon">🖥️</div>
+        <div class="img-placeholder-label">Screenshot: Cursor side-by-side with VS Code</div>
+        <div class="img-placeholder-hint">Replace with side-by-side screenshots showing that Cursor's layout is identical to VS Code — Activity Bar, Side Panel, Editor, Terminal all in the same positions</div>
+      </div>
+
+      <div class="shift-box">
+        <div class="shift-title">⚡ The Shift Happening Right Now</div>
+        <div class="shift-text">Traditional AI coding tools sit <em>inside</em> the IDE and wait for you to ask them something. Claude Code and the next generation of coding agents <em>operate</em> the IDE on your behalf — reading files, running commands, testing output, and iterating without you touching the keyboard. The interface is becoming the AI itself.</div>
+      </div>
+
+      <!-- ── SECTION 6 ── -->
+      <h2 id="s6">The Terminal — Demystified</h2>
+      <p>The terminal is just a text interface to your computer. It feels intimidating, but you only need about 10 commands to be genuinely functional. When an AI tool tells you to run something in the terminal, you'll know exactly where to go and roughly what it's doing.</p>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">Before You Run Something</div>
+          <div class="callout-text">Never paste a command from the internet into your terminal without understanding roughly what it does. AI tools occasionally suggest commands that delete files or change system settings. The cheat sheet below explains each command so you can recognize them.</div>
+        </div>
+      </div>
+
+      <!-- Terminal cheat sheet -->
+      <div class="infographic-wrap" style="margin:1.75rem 0;" id="cheat-sheet">
+        <div style="padding: 1rem 1.25rem 0.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+          <div style="font-size:0.85rem; font-weight:700; color:#f5f5f5;">📋 Terminal Command Cheat Sheet</div>
+          <div style="font-size:0.72rem; color:#525252;">Printable — File &gt; Print while viewing this page (landscape recommended)</div>
+        </div>
+        <table class="cheat-table">
+          <thead>
+            <tr>
+              <th style="width:35%;">Command</th>
+              <th>What It Does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cmd-cell">pwd</td>
+              <td><strong>P</strong>rint <strong>w</strong>orking <strong>d</strong>irectory — shows your current location as a full file path. When you're lost, run this first.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">ls <span class="cmd-badge mac">Mac/Linux</span><br><span style="font-size:0.78rem; color:#60a5fa;">dir <span class="cmd-badge">Windows</span></span></td>
+              <td>Lists all files and folders in your current location. Add <code>-la</code> on Mac/Linux to see hidden files and permissions.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">cd foldername</td>
+              <td><strong>C</strong>hange <strong>d</strong>irectory — navigate into a folder. Example: <code>cd modules</code>. Tab autocomplete works here — start typing and press Tab.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">cd ..</td>
+              <td>Go up one level (to the parent folder). Use <code>cd ../../</code> to go up two levels at once.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">mkdir foldername</td>
+              <td><strong>M</strong>a<strong>k</strong>e a new <strong>dir</strong>ectory (folder). Example: <code>mkdir assets</code> creates an "assets" folder in your current location.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">touch filename <span class="cmd-badge mac">Mac/Linux</span></td>
+              <td>Creates a new empty file. Example: <code>touch index.html</code>. On Windows use: <code>echo. &gt; filename</code> or just create files in VS Code.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">open . <span class="cmd-badge mac">Mac</span><br><span style="font-size:0.78rem; color:#60a5fa;">explorer . <span class="cmd-badge">Windows</span></span></td>
+              <td>Opens the current folder in Finder (Mac) or File Explorer (Windows). Useful when you need to drag files or see things visually.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">npm install</td>
+              <td>Downloads and installs all JavaScript packages listed in <code>package.json</code>. Run this when you clone a project or see a "missing module" error.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">pip install name</td>
+              <td>Installs a Python package. Example: <code>pip install requests</code>. Use <code>pip3</code> if <code>pip</code> doesn't work on your machine.</td>
+            </tr>
+            <tr>
+              <td class="cmd-cell">git status</td>
+              <td>Shows which files have changed in your Git repository since the last commit. Essential before committing — tells you exactly what's about to be saved.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- IDE screenshot placeholder: Terminal -->
+      <div class="img-placeholder" style="min-height: 160px;">
+        <div class="img-placeholder-icon">💻</div>
+        <div class="img-placeholder-label">Screenshot: VS Code integrated terminal with example commands</div>
+        <div class="img-placeholder-hint">Replace with a screenshot of the VS Code terminal panel showing example commands like <code>ls</code>, <code>npm install</code>, or <code>git status</code></div>
+      </div>
+
+      <!-- ── SECTION 7 ── -->
+      <h2 id="s7">Key Keyboard Shortcuts</h2>
+      <p>You don't need to memorize dozens of shortcuts. These six will carry you through 90% of everyday work:</p>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:0.75rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:1rem 1.1rem;">
+          <div style="font-family:monospace; font-size:0.85rem; margin-bottom:0.35rem;">
+            <span style="color:#a3e635;">Cmd+P</span><span style="color:#525252;"> / </span><span style="color:#60a5fa;">Ctrl+P</span>
+          </div>
+          <div style="font-size:0.82rem; color:#a3a3a3;">Quick-open file by name. Fastest way to jump between files in a project.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:1rem 1.1rem;">
+          <div style="font-family:monospace; font-size:0.85rem; margin-bottom:0.35rem;">
+            <span style="color:#a3e635;">Cmd+Shift+P</span><span style="color:#525252;"> / </span><span style="color:#60a5fa;">Ctrl+Shift+P</span>
+          </div>
+          <div style="font-size:0.82rem; color:#a3a3a3;">Command Palette. Every action VS Code can perform, searchable.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:1rem 1.1rem;">
+          <div style="font-family:monospace; font-size:0.85rem; margin-bottom:0.35rem;">
+            <span style="color:#a3e635;">Cmd+`</span><span style="color:#525252;"> / </span><span style="color:#60a5fa;">Ctrl+`</span>
+          </div>
+          <div style="font-size:0.82rem; color:#a3a3a3;">Toggle the integrated terminal open/closed. The backtick key, not a quote.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:1rem 1.1rem;">
+          <div style="font-family:monospace; font-size:0.85rem; margin-bottom:0.35rem;">
+            <span style="color:#a3e635;">Cmd+/</span><span style="color:#525252;"> / </span><span style="color:#60a5fa;">Ctrl+/</span>
+          </div>
+          <div style="font-size:0.82rem; color:#a3a3a3;">Toggle comment on the current line (or selected lines). Works in HTML, JS, CSS, Python.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:1rem 1.1rem;">
+          <div style="font-family:monospace; font-size:0.85rem; margin-bottom:0.35rem;">
+            <span style="color:#a3e635;">Cmd+Z</span><span style="color:#525252;"> / </span><span style="color:#60a5fa;">Ctrl+Z</span>
+          </div>
+          <div style="font-size:0.82rem; color:#a3a3a3;">Undo. VS Code has unlimited undo history per session — don't be afraid to experiment.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:1rem 1.1rem;">
+          <div style="font-family:monospace; font-size:0.85rem; margin-bottom:0.35rem;">
+            <span style="color:#a3e635;">Cmd+Shift+F</span><span style="color:#525252;"> / </span><span style="color:#60a5fa;">Ctrl+Shift+F</span>
+          </div>
+          <div style="font-size:0.82rem; color:#a3a3a3;">Search across all files in the project. Essential for finding where a function is used.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 8 ── -->
+      <h2 id="s8">Git Inside VS Code</h2>
+      <p>VS Code has built-in Git support — you don't need the terminal for basic version control operations. Click the Source Control icon in the Activity Bar (the branch icon) to see all changed files, stage them, and commit — all without leaving the editor.</p>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; margin-bottom:0.5rem; font-size:0.85rem;">In VS Code Git panel</div>
+          <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.65;">
+            ✓ See changed files at a glance<br>
+            ✓ Stage specific files with a click<br>
+            ✓ Write commit messages<br>
+            ✓ Push/pull via the <code>…</code> menu<br>
+            ✓ View file diffs inline
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#60a5fa; margin-bottom:0.5rem; font-size:0.85rem;">Still easier in the terminal</div>
+          <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.65;">
+            → Branching and merging<br>
+            → Rebasing<br>
+            → Stashing work-in-progress<br>
+            → Advanced log viewing<br>
+            → Resolving complex conflicts
+          </div>
+        </div>
+      </div>
+
+      <!-- IDE screenshot placeholder: Source control -->
+      <div class="img-placeholder" style="min-height: 160px;">
+        <div class="img-placeholder-icon">🔀</div>
+        <div class="img-placeholder-label">Screenshot: VS Code Source Control panel with staged changes</div>
+        <div class="img-placeholder-hint">Replace with a screenshot of the VS Code Git panel showing changed files, staged items, and a commit message field</div>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">3 Things to Take Away</div>
+          <div class="callout-text">
+            <strong>1.</strong> Learn the five zones once — they transfer to Cursor, Windsurf, and Copilot instantly.<br>
+            <strong>2.</strong> The Command Palette (<code>Cmd/Ctrl+Shift+P</code>) is the universal "I don't know where the button is" shortcut.<br>
+            <strong>3.</strong> The terminal isn't scary — you only need 10 commands. Now you have them.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">Why VS Code</a>
+          <a href="#s2">The five zones</a>
+          <a href="#s3">Command Palette</a>
+          <a href="#s4">Extensions</a>
+          <a href="#s5">AI tools in 2026</a>
+          <a href="#s6">Terminal demystified</a>
+          <a href="#s7">Key shortcuts</a>
+          <a href="#s8">Git inside VS Code</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~20 min read<br>
+          🟢&nbsp; Beginner<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Resources</div>
+        <div style="font-size:0.82rem; color:#a3a3a3; line-height:1.7;">
+          <a href="https://code.visualstudio.com" target="_blank" style="color:#60a5fa;">↗ VS Code (free download)</a><br>
+          <a href="https://cursor.com" target="_blank" style="color:#60a5fa;">↗ Cursor</a><br>
+          <a href="https://www.getcodeium.com/windsurf" target="_blank" style="color:#60a5fa;">↗ Windsurf</a><br>
+          <a href="https://github.com/features/copilot" target="_blank" style="color:#60a5fa;">↗ GitHub Copilot</a>
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Prev / Next</div>
+        <a href="10b-coding-toolbox.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; margin-bottom:0.5rem; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          ← Module 10b: The Coding Toolbox
+        </a>
+        <a href="11-ai-at-work.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 11: AI at Work →
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- /content-wrap -->
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="10b-coding-toolbox.html" class="fnav-prev">← Module 10b: The Coding Toolbox</a>
+      <a href="11-ai-at-work.html" class="fnav-next">Module 11: AI at Work →</a>
+    </div>
+  </div>
+
+  <script>
+    // ── Progress bar ──
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // ── Sidebar TOC active highlight ──
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── VS Code Zone Diagram interactivity ──
+    const ZONE_INFO = {
+      activity: {
+        name: '① Activity Bar',
+        shortcut: null,
+        text: 'The far-left icon strip. Click an icon to switch between major views: File Explorer, Search, Source Control (Git), Extensions, and Debugger. It\'s a mode-switcher — one click to context-switch between tasks without losing your place in the editor.'
+      },
+      sidepanel: {
+        name: '② Side Panel',
+        shortcut: null,
+        text: 'Expands when you click an Activity Bar icon. The File Explorer lives here — a tree view of every folder and file in your project. Click any file to open it in the editor. Drag files to move them. Right-click for rename, delete, and new file options.'
+      },
+      editor: {
+        name: '③ Editor',
+        shortcut: 'Cmd+P / Ctrl+P to jump files',
+        text: 'Where code lives. Multiple files open as tabs across the top — click a tab to switch, click ✕ to close. Right-click a tab to split the editor vertically or horizontally to view two files simultaneously. The active cursor position is shown in the Status Bar below.'
+      },
+      terminal: {
+        name: '④ Integrated Terminal',
+        shortcut: 'Cmd+` / Ctrl+` to toggle',
+        text: 'A full command-line terminal embedded in the editor. Press the backtick key with Cmd (Mac) or Ctrl (Windows/Linux) to open or close it. You can have multiple terminal sessions open at once — click the ⊕ button to add one. AI tools run commands here when operating autonomously.'
+      },
+      statusbar: {
+        name: '⑤ Status Bar',
+        shortcut: null,
+        text: 'The thin strip at the very bottom. Left side shows: current Git branch (click to switch), error and warning counts. Right side shows: file language mode (click to change), line endings, file encoding, and cursor position. Glance here when something\'s off — wrong branch or wrong file type is often the culprit.'
+      }
+    };
+
+    let activeZone = null;
+
+    function setZone(zone) {
+      clearZone();
+      activeZone = zone;
+
+      // Highlight zone
+      const el = document.getElementById('zone-' + zone);
+      if (el) el.classList.add('zone-active');
+
+      // Update info panel
+      const info = ZONE_INFO[zone];
+      const panel = document.getElementById('zone-info');
+      panel.innerHTML = `
+        <div class="zone-info-title">${info.name}</div>
+        ${info.shortcut ? `<div><span class="zone-info-shortcut">${info.shortcut}</span></div>` : ''}
+        <div class="zone-info-text">${info.text}</div>
+      `;
+    }
+
+    function clearZone() {
+      if (activeZone) {
+        const el = document.getElementById('zone-' + activeZone);
+        if (el) el.classList.remove('zone-active');
+      }
+      activeZone = null;
+      document.getElementById('zone-info').innerHTML = '<div class="zone-hint">← Hover over any zone in the diagram above</div>';
+    }
+  </script>
+
+</body>
+</html>

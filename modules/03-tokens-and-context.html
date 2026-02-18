@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 03: Tokens, Context Windows &amp; Memory — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .token-chip {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono','Fira Code',monospace;
+      font-size: 0.85rem;
+      margin: 0.1rem;
+      line-height: 1.4;
+    }
+    #token-input {
+      width: 100%;
+      min-height: 80px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #f5f5f5;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      line-height: 1.6;
+    }
+    #token-input:focus { border-color: #525252; }
+    .context-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: #1c1c1c;
+      overflow: hidden;
+      position: relative;
+    }
+    .context-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease, background 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 03 · Beginner–Intermediate · 20 min</p>
+      <h1 class="module-title">Tokens, Context Windows &amp; Memory</h1>
+      <p class="module-intro">Why your AI forgets things mid-conversation, what a token actually is (not a word, not a character), and how to work with context limits instead of fighting them.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A short explainer on context windows and why AI "forgets" — makes the interactive below much more intuitive.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 03 — Tokens and Context Windows -->
+      <!-- Lite embed: click thumbnail to load iframe -->
+      <div class="video-wrap">
+        <div class="yt-lite" id="yt-03"
+          style="background-image:url('https://i.ytimg.com/vi/-QVoIxEpFkM/hqdefault.jpg');"
+          onclick="var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/-QVoIxEpFkM?autoplay=1';f.title='Context Windows Explained';f.allow='autoplay;fullscreen';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:none;';this.style.position='relative';this.innerHTML='';this.appendChild(f);">
+          <div class="yt-play">
+            <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+          <div class="yt-title">Context Windows Explained</div>
+        </div>
+      </div>
+      <a href="https://youtu.be/-QVoIxEpFkM" target="_blank" rel="noopener" class="yt-link-btn">
+        ▶ Watch on YouTube
+      </a>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <article class="prose">
+
+      <h2 id="s1">What Is a Token?</h2>
+      <p>When you interact with an AI, you type words — but the model doesn't see words. It sees <strong>tokens</strong>.</p>
+      <p>A token is a chunk of text, roughly 3–4 characters on average for English. Common words are usually one token. Rare words, long words, or words in other languages often split into several. Spaces are part of tokens too.</p>
+
+      <!-- Tokenization examples -->
+      <div class="infographic-wrap">
+        <div style="padding:1.5rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem;">Token examples</div>
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <span style="font-size:0.8rem; color:#737373; width:120px; flex-shrink:0;">"Hello world"</span>
+              <div>
+                <span class="token-chip" style="background:rgba(163,230,53,0.12); color:#a3e635;">Hello</span>
+                <span class="token-chip" style="background:rgba(96,165,250,0.12); color:#60a5fa;"> world</span>
+                <span style="font-size:0.75rem; color:#525252; margin-left:0.5rem;">→ 2 tokens</span>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <span style="font-size:0.8rem; color:#737373; width:120px; flex-shrink:0;">"Unbelievably"</span>
+              <div>
+                <span class="token-chip" style="background:rgba(163,230,53,0.12); color:#a3e635;">Un</span>
+                <span class="token-chip" style="background:rgba(96,165,250,0.12); color:#60a5fa;">bel</span>
+                <span class="token-chip" style="background:rgba(251,191,36,0.12); color:#fbbf24;">iev</span>
+                <span class="token-chip" style="background:rgba(232,121,249,0.12); color:#e879f9;">ably</span>
+                <span style="font-size:0.75rem; color:#525252; margin-left:0.5rem;">→ 4 tokens</span>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <span style="font-size:0.8rem; color:#737373; width:120px; flex-shrink:0;">"ChatGPT"</span>
+              <div>
+                <span class="token-chip" style="background:rgba(163,230,53,0.12); color:#a3e635;">Chat</span>
+                <span class="token-chip" style="background:rgba(96,165,250,0.12); color:#60a5fa;">G</span>
+                <span class="token-chip" style="background:rgba(251,191,36,0.12); color:#fbbf24;">PT</span>
+                <span style="font-size:0.75rem; color:#525252; margin-left:0.5rem;">→ 3 tokens</span>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <span style="font-size:0.8rem; color:#737373; width:120px; flex-shrink:0;">"猫" (cat, Chinese)</span>
+              <div>
+                <span class="token-chip" style="background:rgba(248,113,113,0.12); color:#f87171;">猫</span>
+                <span style="font-size:0.75rem; color:#525252; margin-left:0.5rem;">→ 1 token (but costs more per character than English)</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="infographic-caption">Tokenization varies by word — common English words are cheapest per character</div>
+      </div>
+
+      <p>Why does this matter? Because AI models are priced and limited by token count, not word count. You need a rough feel for the conversion: <strong>1,000 tokens ≈ 750 words</strong>.</p>
+
+      <!-- TOKEN VISUALIZER INTERACTIVE -->
+      <div class="interactive-wrap">
+        <div class="interactive-header">
+          <span style="font-size:1rem;">🔢</span>
+          <span class="interactive-title">Interactive — Token Visualizer</span>
+        </div>
+        <div class="interactive-body">
+          <p style="font-size:0.85rem; color:#737373; margin-bottom:1rem;">Type or paste text below to see how it tokenizes and what it costs.</p>
+          <textarea id="token-input" placeholder="Type or paste anything here to see it tokenized...">The quick brown fox jumps over the lazy dog.</textarea>
+
+          <div id="token-display" style="margin-top:1rem; padding:1rem; background:#111; border:1px solid #2a2a2a; border-radius:8px; min-height:60px; line-height:1.8;"></div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem;">
+            <div style="background:#111; border:1px solid #2a2a2a; border-radius:8px; padding:0.875rem; text-align:center;">
+              <div id="stat-tokens" style="font-size:1.5rem; font-weight:700; color:#a3e635;">—</div>
+              <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.08em; margin-top:0.25rem;">Tokens</div>
+            </div>
+            <div style="background:#111; border:1px solid #2a2a2a; border-radius:8px; padding:0.875rem; text-align:center;">
+              <div id="stat-cost-gpt4" style="font-size:1.5rem; font-weight:700; color:#60a5fa;">—</div>
+              <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.08em; margin-top:0.25rem;">GPT-5.2 cost</div>
+            </div>
+            <div style="background:#111; border:1px solid #2a2a2a; border-radius:8px; padding:0.875rem; text-align:center;">
+              <div id="stat-cost-claude" style="font-size:1.5rem; font-weight:700; color:#e879f9;">—</div>
+              <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.08em; margin-top:0.25rem;">Claude Sonnet cost</div>
+            </div>
+          </div>
+          <div style="margin-top:0.5rem; font-size:0.7rem; color:#404040; text-align:right;">Pricing approximate. Costs shown are for input tokens only.</div>
+        </div>
+      </div>
+
+      <h2 id="s2">Context Windows Explained</h2>
+      <p>Every AI model has a <strong>context window</strong> — the maximum number of tokens it can "see" at once during a conversation. Think of it as the model's working memory: everything within the window is visible; everything outside is invisible.</p>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">The whiteboard analogy</div>
+          <div class="callout-text">A context window is like a whiteboard. You and the model write back and forth on it. When the whiteboard fills up, something has to get erased — usually the oldest content. The model literally cannot see what's been erased.</div>
+        </div>
+      </div>
+
+      <!-- Context window comparison -->
+      <div class="infographic-wrap" style="margin:1.75rem 0;">
+        <div style="padding:1.5rem 1.75rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1.25rem;">Context windows in 2026</div>
+
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                <span style="font-size:0.85rem; font-weight:600; color:#f5f5f5;">Gemini 3 Pro</span>
+                <span style="font-size:0.75rem; color:#a3a3a3;">1,000,000 tokens · ~750K words</span>
+              </div>
+              <div class="context-bar">
+                <div class="context-bar-fill" style="width:100%; background:linear-gradient(90deg,#4d7c0f,#a3e635);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                <span style="font-size:0.85rem; font-weight:600; color:#f5f5f5;">Claude Sonnet 4.6</span>
+                <span style="font-size:0.75rem; color:#a3a3a3;">200,000 tokens · ~150K words</span>
+              </div>
+              <div class="context-bar">
+                <div class="context-bar-fill" style="width:20%; background:linear-gradient(90deg,#7e22ce,#a78bfa);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                <span style="font-size:0.85rem; font-weight:600; color:#f5f5f5;">GPT-5.2</span>
+                <span style="font-size:0.75rem; color:#a3a3a3;">128,000–196,000 tokens · ~96–147K words</span>
+              </div>
+              <div class="context-bar">
+                <div class="context-bar-fill" style="width:12.8%; background:linear-gradient(90deg,#1e40af,#60a5fa);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                <span style="font-size:0.85rem; font-weight:600; color:#f5f5f5;">Llama 3.1 (local)</span>
+                <span style="font-size:0.75rem; color:#a3a3a3;">128,000 tokens · ~96K words</span>
+              </div>
+              <div class="context-bar">
+                <div class="context-bar-fill" style="width:12.8%; background:linear-gradient(90deg,#92400e,#fbbf24);"></div>
+              </div>
+            </div>
+
+            <div style="padding-top:0.5rem; border-top:1px solid #2a2a2a;">
+              <div style="font-size:0.7rem; color:#525252;">For reference: the average novel is ~90,000 words / ~120,000 tokens</div>
+            </div>
+          </div>
+        </div>
+        <div class="infographic-caption">Context window sizes — larger isn't always better; cost and latency scale with size</div>
+      </div>
+
+      <!-- Context window INTERACTIVE -->
+      <div class="interactive-wrap">
+        <div class="interactive-header">
+          <span style="font-size:1rem;">📊</span>
+          <span class="interactive-title">Interactive — Context Window Meter</span>
+        </div>
+        <div class="interactive-body">
+          <p style="font-size:0.85rem; color:#737373; margin-bottom:1.25rem;">Select a model and drag the slider to simulate how much of a context window a conversation fills.</p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem;" id="model-pills">
+            <button class="step-btn active" data-limit="128000" data-name="GPT-5.2">GPT-5.2 (128K+)</button>
+            <button class="step-btn" data-limit="200000" data-name="Claude Sonnet 4.6">Claude (200K)</button>
+            <button class="step-btn" data-limit="1000000" data-name="Gemini 3 Pro">Gemini 3 Pro (1M)</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+            <span style="font-size:0.8rem; color:#737373; white-space:nowrap;">Tokens used:</span>
+            <input type="range" id="ctx-slider" min="0" max="128000" step="1000" value="40000"
+              style="flex:1; accent-color:#a3e635; cursor:pointer;">
+            <span id="ctx-value" style="font-size:0.8rem; color:#a3e635; min-width:60px; text-align:right;">40,000</span>
+          </div>
+
+          <div class="context-bar" style="height:20px; border-radius:8px; margin-bottom:0.75rem;">
+            <div id="ctx-fill" class="context-bar-fill" style="width:31%; background:linear-gradient(90deg,#4d7c0f,#a3e635); border-radius:8px;"></div>
+          </div>
+
+          <div id="ctx-status" style="font-size:0.85rem; color:#a3a3a3; line-height:1.6;"></div>
+
+        </div>
+      </div>
+
+      <h2 id="s3">Why AI "Forgets"</h2>
+      <p>Models don't actually forget. They simply can't see content outside their context window. If a conversation exceeds the limit, most interfaces silently drop the oldest messages — and the model has no idea that happened.</p>
+      <p>This is why long conversations can go sideways: the model "forgets" what you established at the start, contradicts itself, or loses track of the task. It's not getting confused. It literally cannot see what it said three hours ago.</p>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">Context ≠ Memory</div>
+          <div class="callout-text">Even if a model has a 200K token context window, that's not persistent memory. Start a new conversation and it knows nothing about you. Each session starts completely blank unless you explicitly provide context — through a system prompt, pasted notes, or a memory tool.</div>
+        </div>
+      </div>
+
+      <h2 id="s4">Practical Strategies</h2>
+      <p>Understanding token limits isn't just trivia — it changes how you work with AI effectively.</p>
+
+      <div style="display:grid; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:600; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Start fresh for new tasks</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">A clean context is a clear context. Don't let yesterday's conversation pollute today's task. Open a new conversation.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:600; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Summarize long threads yourself</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">For very long tasks, ask the model to summarize the conversation so far, copy that summary, start a new chat, and paste it as context. Many tools do this automatically.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:600; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Use system prompts for persistent context</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Claude Projects, ChatGPT Custom Instructions, and similar features inject a system prompt at the start of every conversation. Use them to establish your role, preferences, and recurring context without eating into your conversation window.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:600; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Chunk large documents</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">If you're analyzing a long document, don't paste it all at once. Break it into logical sections and ask focused questions about each. You'll get better answers and use tokens more efficiently.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:600; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Be terse in your prompts</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Every word in your prompt costs tokens. Remove pleasantries, redundant context, and lengthy preamble. Models don't need you to say please — and concise prompts often get better, more focused responses.</div>
+        </div>
+
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Key Takeaways from Module 03</div>
+          <div class="callout-text">
+            <strong>1.</strong> Tokens ≠ words. 1,000 tokens ≈ 750 English words.<br>
+            <strong>2.</strong> Context windows are working memory — finite and session-specific.<br>
+            <strong>3.</strong> "Forgetting" is not a bug; it's content falling outside the window.<br>
+            <strong>4.</strong> Manage context actively: fresh sessions, summaries, system prompts.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">What is a token?</a>
+          <a href="#s2">Context windows explained</a>
+          <a href="#s3">Why AI "forgets"</a>
+          <a href="#s4">Practical strategies</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~20 min read<br>
+          🔵&nbsp; Beginner–Intermediate<br>
+          📄&nbsp; Article + 2 Interactives
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-label">Up Next</div>
+        <a href="04-prompt-engineering.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 04: Prompt Engineering →
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="02-how-llms-work.html" class="fnav-prev">← Module 02: How LLMs Work</a>
+      <a href="04-prompt-engineering.html" class="fnav-next">Module 04: Prompt Engineering →</a>
+    </div>
+  </div>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // TOC
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Token Visualizer ──────────────────────────────────────
+    const CHIP_COLORS = [
+      ['rgba(163,230,53,0.15)','#a3e635'],
+      ['rgba(96,165,250,0.15)','#60a5fa'],
+      ['rgba(251,191,36,0.15)','#fbbf24'],
+      ['rgba(232,121,249,0.15)','#e879f9'],
+      ['rgba(52,211,153,0.15)','#34d399'],
+      ['rgba(251,146,60,0.15)','#fb923c'],
+      ['rgba(248,113,113,0.15)','#f87171'],
+      ['rgba(167,139,250,0.15)','#a78bfa'],
+    ];
+
+    function roughTokenize(text) {
+      if (!text.trim()) return [];
+      // Word-level split preserving spaces, then chunk long words
+      const tokens = [];
+      const parts = text.split(/(\s+)/);
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          // Attach space to next token by storing as prefix marker
+          if (tokens.length) tokens[tokens.length - 1] += ' ';
+          return;
+        }
+        if (part.length <= 4) { tokens.push(part); return; }
+        if (part.length <= 8) { tokens.push(part.slice(0, Math.ceil(part.length/2)), part.slice(Math.ceil(part.length/2))); return; }
+        tokens.push(part.slice(0,3), part.slice(3,6), part.slice(6));
+      });
+      return tokens.filter(t => t.trim().length > 0);
+    }
+
+    function updateTokenizer() {
+      const text = document.getElementById('token-input').value;
+      const tokens = roughTokenize(text);
+      const count = tokens.length;
+
+      // Display chips
+      document.getElementById('token-display').innerHTML = tokens.length
+        ? tokens.map((t, i) => {
+            const [bg, color] = CHIP_COLORS[i % CHIP_COLORS.length];
+            return `<span class="token-chip" style="background:${bg};color:${color};border:1px solid ${color}44;">${t.replace(/</g,'&lt;')}</span>`;
+          }).join('')
+        : '<span style="color:#525252; font-size:0.85rem;">Type something above…</span>';
+
+      // Stats
+      document.getElementById('stat-tokens').textContent = count.toLocaleString();
+      // GPT-5.2: ~$2.50/1M input tokens (standard tier)
+      const costGpt4 = (count / 1_000_000) * 2.5;
+      // Claude Sonnet 4.6: $3/1M input tokens
+      const costClaude = (count / 1_000_000) * 3;
+
+      document.getElementById('stat-cost-gpt4').textContent  = costGpt4  < 0.00001 ? '$0.000' : '$' + costGpt4.toFixed(5);
+      document.getElementById('stat-cost-claude').textContent = costClaude < 0.00001 ? '$0.000' : '$' + costClaude.toFixed(5);
+    }
+
+    document.getElementById('token-input').addEventListener('input', updateTokenizer);
+    updateTokenizer();
+
+    // ── Context Window Meter ──────────────────────────────────
+    let currentLimit = 128000;
+    let currentModelName = 'GPT-5.2';
+
+    function updateContextMeter() {
+      const used = parseInt(document.getElementById('ctx-slider').value);
+      const pct = Math.min(100, (used / currentLimit) * 100);
+      const fill = document.getElementById('ctx-fill');
+      fill.style.width = pct + '%';
+
+      let color;
+      if (pct < 50)      color = 'linear-gradient(90deg,#4d7c0f,#a3e635)';
+      else if (pct < 80) color = 'linear-gradient(90deg,#92400e,#fbbf24)';
+      else               color = 'linear-gradient(90deg,#991b1b,#f87171)';
+      fill.style.background = color;
+
+      document.getElementById('ctx-value').textContent = used.toLocaleString();
+
+      const remaining = currentLimit - used;
+      const remainingWords = Math.round(remaining * 0.75).toLocaleString();
+      const usedWords = Math.round(used * 0.75).toLocaleString();
+
+      let status = '';
+      if (pct < 25)      status = `🟢 <strong style="color:#a3e635;">${pct.toFixed(0)}% full</strong> — Plenty of room. The model can see the full conversation with no issues.`;
+      else if (pct < 60) status = `🟡 <strong style="color:#fbbf24;">${pct.toFixed(0)}% full</strong> — Getting there. You have ~${remainingWords} words (~${remaining.toLocaleString()} tokens) left before the oldest messages start dropping off.`;
+      else if (pct < 85) status = `🟠 <strong style="color:#fb923c;">${pct.toFixed(0)}% full</strong> — Watch out. Early parts of the conversation may no longer be visible. Consider summarizing and starting fresh.`;
+      else               status = `🔴 <strong style="color:#f87171;">${pct.toFixed(0)}% full</strong> — Context overflow likely. ${currentModelName} is probably truncating early messages. The model may contradict itself or lose track of earlier instructions.`;
+
+      document.getElementById('ctx-status').innerHTML = status +
+        `<br><span style="font-size:0.8rem;color:#525252;">Used: ~${usedWords} words · Remaining: ~${remainingWords} words</span>`;
+    }
+
+    document.getElementById('ctx-slider').addEventListener('input', updateContextMeter);
+
+    document.querySelectorAll('#model-pills .step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#model-pills .step-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLimit = parseInt(btn.dataset.limit);
+        currentModelName = btn.dataset.name;
+        const slider = document.getElementById('ctx-slider');
+        slider.max = currentLimit;
+        slider.value = Math.min(parseInt(slider.value), currentLimit);
+        updateContextMeter();
+      });
+    });
+
+    updateContextMeter();
+  </script>
+
+</body>
+</html>

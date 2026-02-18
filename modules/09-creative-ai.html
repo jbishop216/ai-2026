@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 09: Creative AI — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Tool Gallery Grid */
+    .tool-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .tool-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .tool-card:hover {
+      border-color: #a3e635;
+      background: #1a1a1a;
+    }
+    .tool-card .tool-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .tool-card .tool-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f5f5f5;
+    }
+    .tool-card .tool-desc {
+      font-size: 0.8rem;
+      color: #737373;
+      line-height: 1.5;
+    }
+    .tool-card .tool-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      margin-top: auto;
+    }
+    .badge-free { background: rgba(163,230,53,0.15); color: #a3e635; }
+    .badge-paid { background: rgba(96,165,250,0.15); color: #60a5fa; }
+    .badge-open { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    /* Category header strip */
+    .category-strip {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2.5rem 0 1rem;
+    }
+    .category-strip .cat-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .category-strip h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f5f5f5;
+      margin: 0;
+    }
+    .category-strip .cat-subtitle {
+      font-size: 0.8rem;
+      color: #737373;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    /* Prompt anatomy for image prompting */
+    .prompt-anatomy {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.5rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.88rem;
+      line-height: 2.2;
+      margin: 1.5rem 0;
+    }
+    .pa-subject   { color: #a3e635; }
+    .pa-style     { color: #60a5fa; }
+    .pa-lighting  { color: #f59e0b; }
+    .pa-mood      { color: #c084fc; }
+    .pa-quality   { color: #f87171; }
+
+    /* Capability meter bars */
+    .cap-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .cap-table th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #737373;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .cap-table td {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.85rem;
+      color: #d4d4d4;
+      border-bottom: 1px solid #1a1a1a;
+      vertical-align: middle;
+    }
+    .cap-bar-wrap {
+      background: #1a1a1a;
+      border-radius: 4px;
+      height: 6px;
+      width: 120px;
+      overflow: hidden;
+    }
+    .cap-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: #a3e635;
+    }
+    .cap-bar.blue { background: #60a5fa; }
+    .cap-bar.amber { background: #fbbf24; }
+    .cap-bar.purple { background: #c084fc; }
+    .cap-bar.red { background: #f87171; }
+
+    /* Image prompt builder interactive */
+    .prompt-builder {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .prompt-builder h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #a3e635;
+      margin: 0 0 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.8rem;
+    }
+    .pb-field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .pb-field label {
+      display: block;
+      font-size: 0.72rem;
+      color: #737373;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+    .pb-field select, .pb-field input {
+      width: 100%;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      color: #f5f5f5;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .pb-field select:focus, .pb-field input:focus {
+      border-color: #a3e635;
+    }
+    .pb-output {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #a3e635;
+      min-height: 60px;
+      line-height: 1.7;
+      word-break: break-word;
+      margin-bottom: 0.75rem;
+    }
+    .pb-copy-btn {
+      background: #a3e635;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .pb-copy-btn:hover { background: #bef264; }
+    .pb-copy-btn.copied { background: #4ade80; }
+
+    /* Notable creations grid */
+    .creation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .creation-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      border-left: 3px solid #a3e635;
+    }
+    .creation-card.blue { border-left-color: #60a5fa; }
+    .creation-card.purple { border-left-color: #c084fc; }
+    .creation-card.amber { border-left-color: #fbbf24; }
+    .creation-card .cc-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #737373;
+      margin-bottom: 0.4rem;
+    }
+    .creation-card .cc-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f5f5f5;
+      margin-bottom: 0.4rem;
+    }
+    .creation-card .cc-desc {
+      font-size: 0.8rem;
+      color: #737373;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .pb-field-grid { grid-template-columns: 1fr; }
+      .tool-gallery { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 09 · Beginner · 30 min</p>
+      <h1 class="module-title">Creative AI: Images, Video, Audio &amp; 3D</h1>
+      <p class="module-intro">The creative tools have gone from novelty to professional-grade in under three years. This module maps the landscape — what's possible, what's remarkable, and what still breaks.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO PLACEHOLDER -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:860px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1.5rem;">
+        🎬 <strong>Watch First (Optional)</strong> — A fast overview of the AI creative explosion: images, music, video, and 3D in one hit.
+      </div>
+      <!-- VIDEO: Creative AI Overview — Replace VIDEO_ID with YouTube video ID -->
+      <!-- To embed: find the YouTube URL, copy the ID after ?v= or youtu.be/ -->
+      <div class="video-container rounded-xl overflow-hidden border border-[#2a2a2a]">
+        <div class="aspect-video bg-[#141414] flex items-center justify-center">
+          <!-- PASTE EMBED BELOW when URL is ready -->
+          <!-- <iframe width="100%" height="100%" src="https://www.youtube.com/embed/VIDEO_ID"
+            title="Creative AI Overview" frameborder="0" allowfullscreen></iframe> -->
+          <div class="text-center text-neutral-500">
+            <div class="text-4xl mb-3">🎬</div>
+            <p class="text-sm">Video coming soon</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+    <main class="prose">
+
+      <!-- INTRO -->
+      <p>
+        A year and a half ago, AI-generated images looked like they had too many fingers. Today, professional photographers are debating whether to disclose which shots were AI-enhanced. Video generation has gone from four-second fever dreams to coherent two-minute clips. Musicians are using AI to produce entire albums overnight.
+      </p>
+      <p>
+        The creative categories — images, video, audio, and 3D — are each moving at different speeds. But they're all moving fast. Understanding what each tool is good at, what it costs, and where it still fails is the difference between a useful tool and a frustrating one.
+      </p>
+
+      <div class="callout callout-tip">
+        💡 <strong>The throughline:</strong> Every creative AI tool converts a <em>text description</em> (or sometimes a reference image or audio clip) into output in another medium. The better you describe what you want, the better the output. This is why the prompt engineering skills from Module 04 transfer directly here.
+      </div>
+
+      <!-- ===================== SECTION 1: IMAGES ===================== -->
+      <div id="images">
+        <div class="category-strip">
+          <div class="cat-icon">🖼️</div>
+          <div>
+            <h2>Text-to-Image Generation</h2>
+            <p class="cat-subtitle">From prompt to pixel — the most mature creative AI category</p>
+          </div>
+        </div>
+
+        <p>
+          Image generation is the oldest and most polished corner of creative AI. Models like Midjourney and Stable Diffusion have been public for three years, and the gap in quality between early attempts and the current generation is almost embarrassing to look back on.
+        </p>
+        <p>
+          The core mechanism: you describe an image in text. The model (trained on billions of image-description pairs) generates a new image that matches your description. Most modern tools let you also provide a reference image to guide style, composition, or subject.
+        </p>
+
+        <div class="tool-gallery">
+          <div class="tool-card">
+            <div class="tool-icon">🎨</div>
+            <div class="tool-name">Midjourney</div>
+            <div class="tool-desc">Best aesthetic quality out of the box. Strong stylistic coherence. Used heavily by designers, concept artists, and marketing teams.</div>
+            <span class="tool-badge badge-paid">$10–$60/mo</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🤖</div>
+            <div class="tool-name">gpt-image-1.5</div>
+            <div class="tool-desc">OpenAI's current image model (replaced DALL-E 3 in 2025). Excellent at following precise instructions and integrating text into images accurately.</div>
+            <span class="tool-badge badge-paid">API / ChatGPT Plus</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">⚡</div>
+            <div class="tool-name">Flux (Black Forest Labs)</div>
+            <div class="tool-desc">Open-weight model series. Flux Pro and Flux Ultra deliver near-Midjourney quality. Available via API and many third-party apps.</div>
+            <span class="tool-badge badge-open">Open Weight</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🏠</div>
+            <div class="tool-name">Stable Diffusion</div>
+            <div class="tool-desc">The open-source pioneer. Run locally for free with unlimited generations. Highest flexibility with ControlNet, LoRAs, and fine-tuning.</div>
+            <span class="tool-badge badge-free">Free (Local)</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">✏️</div>
+            <div class="tool-name">Ideogram 2.0</div>
+            <div class="tool-desc">Outstanding at rendering text inside images — still a weakness for most other tools. Great for posters, logos, and design mockups.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎭</div>
+            <div class="tool-name">Adobe Firefly</div>
+            <div class="tool-desc">Adobe's model, trained only on licensed content. The safest choice for commercial work where IP ownership matters. Integrated into Photoshop and Illustrator.</div>
+            <span class="tool-badge badge-paid">Creative Cloud</span>
+          </div>
+        </div>
+
+        <h3 id="image-prompting">Crafting Image Prompts</h3>
+        <p>
+          Image prompts work best when they cover five dimensions: <strong>subject</strong>, <strong>style</strong>, <strong>lighting</strong>, <strong>mood</strong>, and <strong>quality modifiers</strong>. You don't need all five — but the more specific you are, the less you're relying on the model's defaults.
+        </p>
+
+        <div class="prompt-anatomy">
+          <span class="pa-subject">a lone lighthouse keeper watching the horizon</span>, <span class="pa-style">oil painting in the style of Winslow Homer, impressionist brushwork</span>, <span class="pa-lighting">golden hour backlighting, dramatic long shadows</span>, <span class="pa-mood">melancholy, contemplative atmosphere</span>, <span class="pa-quality">highly detailed, museum quality, 8K</span>
+        </div>
+        <p style="font-size:0.8rem; color:#737373; margin-top:-0.5rem;">
+          <span style="color:#a3e635">■</span> Subject &nbsp;
+          <span style="color:#60a5fa">■</span> Style &nbsp;
+          <span style="color:#f59e0b">■</span> Lighting &nbsp;
+          <span style="color:#c084fc">■</span> Mood &nbsp;
+          <span style="color:#f87171">■</span> Quality modifiers
+        </p>
+
+        <!-- Image Prompt Builder -->
+        <div class="interactive-wrap">
+          <div class="interactive-label">⚡ Interactive — Image Prompt Builder</div>
+          <p style="font-size:0.85rem; color:#737373; margin:0.5rem 0 1rem;">Build a structured image prompt by filling in the components below. Copy it and paste directly into Midjourney, Ideogram, or any image generator.</p>
+          <div class="prompt-builder">
+            <h3>📸 Image Prompt Builder</h3>
+            <div class="pb-field-grid">
+              <div class="pb-field">
+                <label>Subject (what's in the image)</label>
+                <input type="text" id="pb-subject" placeholder="e.g. a city skyline at midnight" />
+              </div>
+              <div class="pb-field">
+                <label>Style</label>
+                <select id="pb-style">
+                  <option value="">— no style —</option>
+                  <option value="photorealistic, DSLR photo">Photorealistic</option>
+                  <option value="oil painting, impressionist brushwork">Oil Painting</option>
+                  <option value="digital illustration, flat design">Digital Illustration</option>
+                  <option value="concept art, matte painting">Concept Art</option>
+                  <option value="watercolor painting, loose brushstrokes">Watercolor</option>
+                  <option value="anime illustration, Studio Ghibli style">Anime</option>
+                  <option value="cinematic still, anamorphic lens flare">Cinematic</option>
+                  <option value="3D render, Octane renderer, physically based">3D Render</option>
+                  <option value="pencil sketch, cross-hatching, detailed linework">Pencil Sketch</option>
+                  <option value="noir photography, high contrast, black and white">Noir</option>
+                </select>
+              </div>
+              <div class="pb-field">
+                <label>Lighting</label>
+                <select id="pb-lighting">
+                  <option value="">— no lighting spec —</option>
+                  <option value="golden hour lighting, warm tones">Golden Hour</option>
+                  <option value="dramatic rim lighting, dark background">Rim Lighting</option>
+                  <option value="soft diffused natural light">Soft Natural</option>
+                  <option value="neon lights, cyberpunk glow">Neon / Cyberpunk</option>
+                  <option value="overcast sky, flat even lighting">Overcast</option>
+                  <option value="candlelight, warm intimate glow">Candlelight</option>
+                  <option value="harsh midday sun, deep shadows">Harsh Sunlight</option>
+                  <option value="moonlight, cool blue tones, night scene">Moonlight</option>
+                </select>
+              </div>
+              <div class="pb-field">
+                <label>Mood</label>
+                <select id="pb-mood">
+                  <option value="">— no mood —</option>
+                  <option value="serene and peaceful atmosphere">Serene</option>
+                  <option value="melancholy, contemplative mood">Melancholy</option>
+                  <option value="tense, ominous, unsettling">Ominous</option>
+                  <option value="joyful, vibrant, celebratory energy">Joyful</option>
+                  <option value="mysterious, ethereal, dreamlike quality">Mysterious</option>
+                  <option value="epic, awe-inspiring, grandiose scale">Epic</option>
+                  <option value="cozy, intimate, warm and inviting">Cozy</option>
+                  <option value="dystopian, bleak, post-apocalyptic feel">Dystopian</option>
+                </select>
+              </div>
+              <div class="pb-field" style="grid-column: 1 / -1;">
+                <label>Extra details (composition, colors, specific elements)</label>
+                <input type="text" id="pb-extra" placeholder="e.g. wide angle, warm orange palette, crowds of people" />
+              </div>
+            </div>
+            <div class="pb-output" id="pb-output">Start filling in the fields above to build your prompt...</div>
+            <button class="pb-copy-btn" id="pb-copy">Copy Prompt</button>
+          </div>
+        </div>
+
+        <h3 id="image-copyright">Copyright and Ethical Considerations</h3>
+        <div class="callout callout-warn">
+          ⚠️ <strong>The IP situation is genuinely unsettled.</strong> Courts in the US and EU are actively ruling on whether training AI on copyrighted work is legal. Whether you <em>own</em> AI-generated images is also unclear — the US Copyright Office has repeatedly declined to register purely AI-generated work. Check the terms of service for the tool you use and talk to a lawyer before using AI art commercially at scale.
+        </div>
+        <p>
+          Adobe Firefly is the outlier — it was trained only on licensed Adobe Stock images and public domain content. If IP ownership matters for your use case, Firefly is currently the lowest-risk choice. Midjourney and others are trained on scraped web data, and lawsuits are ongoing.
+        </p>
+        <p>
+          Style transfer ("in the style of [artist]") is a particularly grey area. Most platforms allow it technically but some artists have explicitly opted out of having their style imitated. If you're going to publish work styled after a living artist, consider reaching out — or at minimum, disclosing the AI involvement.
+        </p>
+      </div>
+
+      <!-- ===================== SECTION 2: VIDEO ===================== -->
+      <div id="video">
+        <div class="category-strip">
+          <div class="cat-icon">🎬</div>
+          <div>
+            <h2>Video Generation</h2>
+            <p class="cat-subtitle">The fastest-moving frontier — capabilities are doubling every few months</p>
+          </div>
+        </div>
+
+        <p>
+          Video generation is where things get genuinely science-fiction. You describe a scene in text, optionally provide a reference image or video clip, and the model renders a video. Not a simple animation — a video that looks filmed, with realistic motion, lighting, and (increasingly) coherent physics.
+        </p>
+        <p>
+          The field has exploded since Sora's launch in early 2024. By 2026, there are at least six serious competitors, each with different strengths.
+        </p>
+
+        <div class="tool-gallery">
+          <div class="tool-card">
+            <div class="tool-icon">🌀</div>
+            <div class="tool-name">Sora 2 (OpenAI)</div>
+            <div class="tool-desc">OpenAI's second-gen video model. Up to 2 minutes, high fidelity, strong physics simulation. Available to ChatGPT Pro subscribers.</div>
+            <span class="tool-badge badge-paid">ChatGPT Pro</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">✈️</div>
+            <div class="tool-name">Runway Gen-4</div>
+            <div class="tool-desc">Professional-grade video generation and editing. Strong at maintaining character/subject consistency across clips. Beloved by filmmakers.</div>
+            <span class="tool-badge badge-paid">$12–$76/mo</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🪁</div>
+            <div class="tool-name">Kling 1.6</div>
+            <div class="tool-desc">Chinese model from Kuaishou with exceptional motion quality. Free tier available. Surprisingly good at realistic human movement.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎥</div>
+            <div class="tool-name">Hailuo (MiniMax)</div>
+            <div class="tool-desc">Another strong Chinese competitor. Director Mode lets you specify camera movements precisely. Free tier with daily limits.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎞️</div>
+            <div class="tool-name">Pika 2.0</div>
+            <div class="tool-desc">Best for short stylized clips and adding motion to still images. Strong aesthetic control, fun for social media content.</div>
+            <span class="tool-badge badge-paid">$8–$28/mo</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🔮</div>
+            <div class="tool-name">Veo 3 (Google)</div>
+            <div class="tool-desc">Google's video model with native audio generation. Strong at prompt adherence. Available via Gemini Ultra and Google DeepMind API.</div>
+            <span class="tool-badge badge-paid">Gemini Ultra</span>
+          </div>
+        </div>
+
+        <h3 id="video-capabilities">Current Capabilities and Limitations</h3>
+
+        <table class="cap-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Current State</th>
+              <th>Quality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Short clips (5–15 sec)</td>
+              <td>Mature — production-ready for many uses</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar" style="width:90%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Longer clips (1–2 min)</td>
+              <td>Improving rapidly — Sora 2 handles this well</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar" style="width:65%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Realistic human faces</td>
+              <td>Good in controlled shots, glitchy in motion</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar amber" style="width:55%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Consistent characters across scenes</td>
+              <td>Hard problem — characters drift between clips</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar red" style="width:30%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Physics simulation</td>
+              <td>Impressive for simple interactions; fails on complex chains</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar amber" style="width:50%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Text rendering in video</td>
+              <td>Still unreliable — avoid if text needs to be readable</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar red" style="width:20%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Following complex prompts</td>
+              <td>Models often simplify — use short, specific prompts</td>
+              <td><div class="cap-bar-wrap"><div class="cap-bar blue" style="width:60%"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-tip">
+          💡 <strong>Practical workflow:</strong> Generate 5–10 short clips from variations of your prompt, pick the best one, then extend it or stitch clips together in traditional video editing software. AI-generated video and traditional editing tools are complements, not replacements — at least for now.
+        </div>
+      </div>
+
+      <!-- SECOND VIDEO SLOT: Sora or video gen demo -->
+      <div style="margin: 2rem 0;">
+        <div class="callout callout-video" style="margin-bottom:1rem;">
+          🎬 <strong>See It In Action</strong> — AI video generation showcase: what's possible in 2026.
+        </div>
+        <!-- VIDEO: AI Video Generation Demo — Replace VIDEO_ID -->
+        <!-- <iframe width="100%" style="aspect-ratio:16/9; border-radius:10px; border:1px solid #2a2a2a;" src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe> -->
+        <div class="video-container rounded-xl overflow-hidden border border-[#2a2a2a]">
+          <div class="aspect-video bg-[#141414] flex items-center justify-center">
+            <div class="text-center text-neutral-500">
+              <div class="text-4xl mb-3">🎬</div>
+              <p class="text-sm">AI video showcase — coming soon</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== SECTION 3: AUDIO ===================== -->
+      <div id="audio">
+        <div class="category-strip">
+          <div class="cat-icon">🎵</div>
+          <div>
+            <h2>Audio Generation</h2>
+            <p class="cat-subtitle">Music, voices, and sound effects — all from text</p>
+          </div>
+        </div>
+
+        <p>
+          Audio generation has split into two distinct categories: <strong>music generation</strong> (create original songs from text descriptions) and <strong>voice synthesis</strong> (clone or generate human-sounding speech). Both have matured dramatically, and both raise serious ethical questions.
+        </p>
+
+        <h3 id="music-gen">Music Generation</h3>
+
+        <div class="tool-gallery">
+          <div class="tool-card">
+            <div class="tool-icon">🎸</div>
+            <div class="tool-name">Suno v4</div>
+            <div class="tool-desc">The most popular AI music tool. Describe a song in text and get a full track with vocals, instruments, and lyrics in ~30 seconds. Wide genre range.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎹</div>
+            <div class="tool-name">Udio</div>
+            <div class="tool-desc">Strong competitor to Suno with better control over stems and song structure. Preferred by musicians who want more fine-grained control.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎼</div>
+            <div class="tool-name">Stability Audio</div>
+            <div class="tool-desc">Open model from Stability AI. Good for generating music beds, sound effects, and ambient audio. Can run locally with enough VRAM.</div>
+            <span class="tool-badge badge-open">Open Model</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎺</div>
+            <div class="tool-name">MusicFX (Google)</div>
+            <div class="tool-desc">Google's music generation tool via AI Test Kitchen. Strong at genre mixing and experimental sounds. Free during beta.</div>
+            <span class="tool-badge badge-free">Free (Beta)</span>
+          </div>
+        </div>
+
+        <div class="callout callout-deeper">
+          🔍 <strong>How it sounds:</strong> Try Suno's free tier right now — suno.com. Type something like "indie folk song about a late train, melancholy, acoustic guitar, female vocals" and listen to what comes back in 30 seconds. The quality will surprise you.
+        </div>
+
+        <h3 id="voice-synth">Voice Synthesis and Cloning</h3>
+
+        <div class="tool-gallery">
+          <div class="tool-card">
+            <div class="tool-icon">🗣️</div>
+            <div class="tool-name">ElevenLabs</div>
+            <div class="tool-desc">Industry leader for voice cloning and text-to-speech. Clone any voice from a 1-minute sample. Powers many AI dubbing, audiobook, and podcast tools.</div>
+            <span class="tool-badge badge-paid">Free tier + $5–$99/mo</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🎙️</div>
+            <div class="tool-name">Resemble AI</div>
+            <div class="tool-desc">Strong voice cloning with emotional control and real-time synthesis. Used in game development, film, and interactive media.</div>
+            <span class="tool-badge badge-paid">API Pricing</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">📢</div>
+            <div class="tool-name">OpenAI TTS</div>
+            <div class="tool-desc">Six natural-sounding voices via API. Not a cloning tool — but excellent, low-latency text-to-speech for applications and prototyping.</div>
+            <span class="tool-badge badge-paid">API ($15/1M chars)</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🔊</div>
+            <div class="tool-name">PlayHT</div>
+            <div class="tool-desc">Large library of pre-built voices plus custom voice cloning. Good balance of quality and affordability for content creators.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+        </div>
+
+        <div class="callout callout-warn">
+          ⚠️ <strong>Voice cloning is a deepfake technology.</strong> Cloning someone's voice without their consent is illegal in many jurisdictions and is used in scams, fraud, and disinformation. Most platforms prohibit cloning public figures' voices without permission. If you use these tools, clone only voices you have explicit permission to replicate. The "your grandfather is in trouble" phone scam now uses AI voices — awareness matters.
+        </div>
+      </div>
+
+      <!-- ===================== SECTION 4: 3D ===================== -->
+      <div id="3d">
+        <div class="category-strip">
+          <div class="cat-icon">🧊</div>
+          <div>
+            <h2>3D and Spatial Generation</h2>
+            <p class="cat-subtitle">The newest frontier — still rough, but moving fast</p>
+          </div>
+        </div>
+
+        <p>
+          3D generation is the least mature of the four categories — but it's the one that could change the most industries when it arrives. Architecture, product design, game development, film VFX, and spatial computing (AR/VR) all currently require skilled 3D artists. AI is starting to compress that bottleneck.
+        </p>
+
+        <div class="tool-gallery">
+          <div class="tool-card">
+            <div class="tool-icon">🌐</div>
+            <div class="tool-name">Luma AI (Genie 2)</div>
+            <div class="tool-desc">Text-to-3D and image-to-3D. Can generate explorable 3D scenes from images. Also does video generation with strong 3D world coherence.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🏛️</div>
+            <div class="tool-name">Meshy</div>
+            <div class="tool-desc">Best-in-class text-to-3D mesh generation. Outputs usable game-ready assets in formats like GLB and FBX. Free tier for lower-poly outputs.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">🗺️</div>
+            <div class="tool-name">Google Genie 2</div>
+            <div class="tool-desc">Generates entire interactive 3D environments from a single image. Still in research preview. When released, could transform game level creation.</div>
+            <span class="tool-badge badge-free">Research Preview</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-icon">✨</div>
+            <div class="tool-name">Spline AI</div>
+            <div class="tool-desc">3D design tool with AI generation built in. Great for web-ready 3D elements — the kind of spinning objects you see on SaaS landing pages.</div>
+            <span class="tool-badge badge-free">Free Tier</span>
+          </div>
+        </div>
+
+        <div class="callout callout-tip">
+          💡 <strong>Where 3D generation is actually useful right now:</strong> Concept modeling (get a rough 3D form to show a client, then refine it), game asset prototyping (generate placeholder assets quickly), and photogrammetry alternatives (scan a real object, clean up with AI). Professional-grade outputs still need human finishing work.
+        </div>
+
+        <p>
+          The most exciting near-term development is <strong>real-time 3D synthesis</strong> — generating a 3D world as you move through it, like an AI game engine. Google's Genie 2 demonstrated this capability in a research paper. The implications for games, virtual meetings, and AR/VR are significant.
+        </p>
+      </div>
+
+      <!-- ===================== SECTION 5: NOTABLE ===================== -->
+      <div id="notable">
+        <div class="category-strip">
+          <div class="cat-icon">🌟</div>
+          <div>
+            <h2>Wild and Notable Creations</h2>
+            <p class="cat-subtitle">Real things made with AI that crossed into mainstream conversation</p>
+          </div>
+        </div>
+
+        <p>
+          The best way to understand where AI creative tools actually are is to look at what people have done with them — not the demos, but the real outputs that surprised people.
+        </p>
+
+        <div class="creation-grid">
+          <div class="creation-card">
+            <div class="cc-label">Music</div>
+            <div class="cc-title">Heart on My Sleeve</div>
+            <div class="cc-desc">A track cloning Drake and The Weeknd's voices went viral on TikTok and Spotify before being pulled by Universal Music Group. Sparked the entire industry debate about AI-generated music.</div>
+          </div>
+          <div class="creation-card blue">
+            <div class="cc-label">Film</div>
+            <div class="cc-title">AI Short Films</div>
+            <div class="cc-desc">Multiple AI-generated short films submitted to Sundance and Tribeca film festivals. "The Frost" (2024) was the first AI-generated film accepted by a major film festival.</div>
+          </div>
+          <div class="creation-card purple">
+            <div class="cc-label">Image</div>
+            <div class="cc-title">"Théâtre D'Opéra Spatial"</div>
+            <div class="cc-desc">Jason Allen's Midjourney image won first place at the Colorado State Fair's fine art competition, triggering mainstream debate about AI art in competitions.</div>
+          </div>
+          <div class="creation-card amber">
+            <div class="cc-label">Advertising</div>
+            <div class="cc-title">Coca-Cola Masterpiece Ad</div>
+            <div class="cc-desc">A 60-second commercial blending AI-generated video with real footage, featuring historical paintings coming to life. Produced in a fraction of traditional time and cost.</div>
+          </div>
+          <div class="creation-card">
+            <div class="cc-label">Music</div>
+            <div class="cc-title">Paul McCartney's "Now and Then"</div>
+            <div class="cc-desc">The Beatles' final song used AI to isolate John Lennon's voice from a degraded demo tape. AI as a restoration and enhancement tool — not a replacement.</div>
+          </div>
+          <div class="creation-card blue">
+            <div class="cc-label">Community</div>
+            <div class="cc-title">Infinite Craft / AI Games</div>
+            <div class="cc-desc">Browser games using LLMs for open-ended content generation. "Infinite Craft" by Neal.fun had millions of players combining elements to create new concepts with AI.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== SECTION 6: CHOOSING ===================== -->
+      <div id="choosing">
+        <h2>Choosing the Right Tool</h2>
+
+        <p>
+          With dozens of tools across four creative categories, the question of "which one should I use?" comes down to a few key variables: your output format, your budget, your comfort with prompting, and whether IP ownership matters for your use case.
+        </p>
+
+        <div class="compare-table" style="overflow-x:auto; margin:1.5rem 0;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+            <thead>
+              <tr>
+                <th style="text-align:left; padding:0.75rem 1rem; border-bottom:1px solid #2a2a2a; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem;">I want to...</th>
+                <th style="text-align:left; padding:0.75rem 1rem; border-bottom:1px solid #2a2a2a; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem;">Best Free Start</th>
+                <th style="text-align:left; padding:0.75rem 1rem; border-bottom:1px solid #2a2a2a; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; font-size:0.72rem;">Best Pro Option</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate images (artistic quality)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Ideogram 2.0</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">Midjourney</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate images (for commercial use)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Adobe Firefly (CC)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">Adobe Firefly</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate images with text in them</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Ideogram 2.0</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">gpt-image-1.5 API</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate short video clips</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Kling or Hailuo</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">Runway Gen-4</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate longer video (1–2 min)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Hailuo</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">Sora 2 (ChatGPT Pro)</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Create original music</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Suno (free tier)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">Udio Pro</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate natural-sounding speech</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">ElevenLabs (free)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">ElevenLabs Pro</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#d4d4d4;">Generate a 3D model</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#a3e635;">Meshy (free tier)</td>
+                <td style="padding:0.65rem 1rem; border-bottom:1px solid #1c1c1c; color:#737373;">Meshy Pro</td>
+              </tr>
+              <tr>
+                <td style="padding:0.65rem 1rem; color:#d4d4d4;">Run everything locally, unlimited</td>
+                <td style="padding:0.65rem 1rem; color:#a3e635;">Stable Diffusion</td>
+                <td style="padding:0.65rem 1rem; color:#737373;">Flux (via ComfyUI)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-check">
+          📋 <strong>Before you start generating:</strong>
+          <ul style="margin:0.5rem 0 0; padding-left:1.2rem; font-size:0.9rem; line-height:1.9;">
+            <li>What format do you need the output in? (PNG, MP4, WAV, GLB?)</li>
+            <li>Do you need commercial rights? (Check the platform's ToS — some free tiers are personal use only)</li>
+            <li>Does someone's voice or likeness appear in the output? (Consent matters legally and ethically)</li>
+            <li>Will this be published as human-made work? (Disclosure norms are evolving — when in doubt, disclose)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===================== KEY TAKEAWAYS ===================== -->
+      <div id="takeaways">
+        <h2>Key Takeaways</h2>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0;">
+          <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1.25rem;">
+            <div style="font-size:1.5rem; margin-bottom:0.5rem;">🖼️</div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.35rem; font-size:0.9rem;">Image gen is mature</div>
+            <div style="font-size:0.8rem; color:#737373; line-height:1.5;">Ready for most professional use cases. The question now is which tool fits your aesthetic and IP requirements.</div>
+          </div>
+          <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #60a5fa; border-radius:8px; padding:1.25rem;">
+            <div style="font-size:1.5rem; margin-bottom:0.5rem;">🎬</div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.35rem; font-size:0.9rem;">Video gen is leveling up fast</div>
+            <div style="font-size:0.8rem; color:#737373; line-height:1.5;">Short clips are production-ready. Longer, character-consistent video is the frontier being solved right now.</div>
+          </div>
+          <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #c084fc; border-radius:8px; padding:1.25rem;">
+            <div style="font-size:1.5rem; margin-bottom:0.5rem;">🎵</div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.35rem; font-size:0.9rem;">Audio raises real ethical stakes</div>
+            <div style="font-size:0.8rem; color:#737373; line-height:1.5;">Voice cloning is powerful and actively abused. Use it responsibly — and be aware of the legal and reputational risks.</div>
+          </div>
+          <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #fbbf24; border-radius:8px; padding:1.25rem;">
+            <div style="font-size:1.5rem; margin-bottom:0.5rem;">🧊</div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.35rem; font-size:0.9rem;">3D is the next frontier</div>
+            <div style="font-size:0.8rem; color:#737373; line-height:1.5;">Not production-ready for most professional uses yet — but the pace of improvement here is faster than image gen was in 2022.</div>
+          </div>
+        </div>
+
+        <div class="pull-quote">
+          "The debate about whether AI can be truly creative misses the point. The question that matters is: <em>what can a person who understands these tools create that they couldn't create before?</em>"
+        </div>
+      </div>
+
+    </main>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <p class="sidebar-label">In This Module</p>
+      <nav>
+        <ul class="sidebar-list" id="sidebar-toc">
+          <li><a href="#images" class="sidebar-link">🖼️ Image Generation</a></li>
+          <li><a href="#image-prompting" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Prompt Craft</a></li>
+          <li><a href="#image-copyright" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Copyright</a></li>
+          <li><a href="#video" class="sidebar-link">🎬 Video Generation</a></li>
+          <li><a href="#video-capabilities" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Capabilities</a></li>
+          <li><a href="#audio" class="sidebar-link">🎵 Audio</a></li>
+          <li><a href="#music-gen" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Music</a></li>
+          <li><a href="#voice-synth" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Voice Synthesis</a></li>
+          <li><a href="#3d" class="sidebar-link">🧊 3D & Spatial</a></li>
+          <li><a href="#notable" class="sidebar-link">🌟 Notable Creations</a></li>
+          <li><a href="#choosing" class="sidebar-link">🗂️ Choosing a Tool</a></li>
+          <li><a href="#takeaways" class="sidebar-link">✅ Key Takeaways</a></li>
+        </ul>
+      </nav>
+      <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid #2a2a2a;">
+        <p class="sidebar-label">Quick Links</p>
+        <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.4rem;">
+          <li><a href="https://suno.com" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Suno (music)</a></li>
+          <li><a href="https://ideogram.ai" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Ideogram (images)</a></li>
+          <li><a href="https://runwayml.com" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Runway (video)</a></li>
+          <li><a href="https://elevenlabs.io" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ ElevenLabs (voice)</a></li>
+          <li><a href="https://www.meshy.ai" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Meshy (3D)</a></li>
+          <li><a href="https://midjourney.com" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Midjourney</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <a href="08-ai-agents.html" class="footer-nav-link footer-nav-prev">
+      <span class="footer-nav-label">← Previous</span>
+      <span class="footer-nav-title">Module 08: AI Agents</span>
+    </a>
+    <a href="10-ai-coding.html" class="footer-nav-link footer-nav-next">
+      <span class="footer-nav-label">Next →</span>
+      <span class="footer-nav-title">Module 10: AI-Assisted Coding</span>
+    </a>
+  </div>
+
+  <script>
+    // ─── Progress Bar ───
+    const bar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+      bar.style.width = Math.min(pct, 100) + '%';
+    });
+
+    // ─── Sidebar TOC active state ───
+    const sections = document.querySelectorAll('[id]');
+    const links = document.querySelectorAll('.sidebar-link');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const active = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    sections.forEach(s => observer.observe(s));
+
+    // ─── Image Prompt Builder ───
+    const pbSubject  = document.getElementById('pb-subject');
+    const pbStyle    = document.getElementById('pb-style');
+    const pbLighting = document.getElementById('pb-lighting');
+    const pbMood     = document.getElementById('pb-mood');
+    const pbExtra    = document.getElementById('pb-extra');
+    const pbOutput   = document.getElementById('pb-output');
+    const pbCopy     = document.getElementById('pb-copy');
+
+    function buildPrompt() {
+      const parts = [];
+      if (pbSubject.value.trim())  parts.push(pbSubject.value.trim());
+      if (pbStyle.value)           parts.push(pbStyle.value);
+      if (pbLighting.value)        parts.push(pbLighting.value);
+      if (pbMood.value)            parts.push(pbMood.value);
+      if (pbExtra.value.trim())    parts.push(pbExtra.value.trim());
+      if (parts.length === 0) {
+        pbOutput.textContent = 'Start filling in the fields above to build your prompt...';
+        pbOutput.style.color = '#525252';
+        return;
+      }
+      pbOutput.textContent = parts.join(', ');
+      pbOutput.style.color = '#a3e635';
+    }
+
+    [pbSubject, pbStyle, pbLighting, pbMood, pbExtra].forEach(el => {
+      el.addEventListener('input', buildPrompt);
+      el.addEventListener('change', buildPrompt);
+    });
+
+    pbCopy.addEventListener('click', () => {
+      const text = pbOutput.textContent;
+      if (text && !text.startsWith('Start filling')) {
+        navigator.clipboard.writeText(text).then(() => {
+          pbCopy.textContent = 'Copied! ✓';
+          pbCopy.classList.add('copied');
+          setTimeout(() => {
+            pbCopy.textContent = 'Copy Prompt';
+            pbCopy.classList.remove('copied');
+          }, 2000);
+        }).catch(() => {
+          // fallback: select text
+          pbOutput.style.userSelect = 'all';
+          window.getSelection().selectAllChildren(pbOutput);
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

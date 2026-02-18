@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 04: Prompt Engineering — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .before-after {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+    .ba-panel {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ba-label {
+      padding: 0.5rem 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .ba-label.bad  { background: rgba(248,113,113,0.08); color: #f87171; }
+    .ba-label.good { background: rgba(163,230,53,0.08);  color: #a3e635; }
+    .ba-content {
+      padding: 0.875rem 1rem;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: #d4d4d4;
+      font-family: 'JetBrains Mono','Fira Code',monospace;
+      white-space: pre-wrap;
+    }
+    .prompt-part {
+      display: inline;
+      border-radius: 3px;
+      padding: 0.05em 0.3em;
+    }
+    .pp-role    { background: rgba(163,230,53,0.12); color: #a3e635; }
+    .pp-context { background: rgba(96,165,250,0.12); color: #60a5fa; }
+    .pp-task    { background: rgba(251,191,36,0.12); color: #fbbf24; }
+    .pp-format  { background: rgba(232,121,249,0.12); color: #e879f9; }
+    .pp-constraint { background: rgba(248,113,113,0.12); color: #f87171; }
+
+    .anatomy-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: #a3a3a3;
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 04 · Beginner–Intermediate · 25 min</p>
+      <h1 class="module-title">Prompt Engineering</h1>
+      <p class="module-intro">Prompting is a skill, not a trick. Learn the anatomy of a great prompt, the techniques that actually move the needle, and the mistakes that silently tank your results.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A concise walkthrough of prompting fundamentals with live examples before-and-after.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 04 — Prompt Engineering
+           Replace VIDEO_ID with the YouTube ID -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "prompt engineering tutorial 2025" · "how to write better AI prompts"</div>
+        </div>
+        <!-- <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Prompt Engineering" allowfullscreen></iframe> -->
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <article class="prose">
+
+      <h2 id="s1">Why Prompting Is a Skill</h2>
+      <p>A common misconception: the model is smart, so just ask it what you want. If the answer is bad, try rephrasing.</p>
+      <p>The reality is subtler. These models are extraordinarily capable — but they're also extremely literal, pattern-matching machines. They'll do exactly what the prompt implies, including the parts you forgot to specify. Learning to prompt well means learning to anticipate what the model will infer from your words, and being explicit about what you actually want.</p>
+
+      <div class="pull-quote">
+        <p>"Prompting is like giving directions to a brilliant but very literal assistant. The more precisely you specify what you want — and what you don't want — the better the result."</p>
+      </div>
+
+      <h2 id="s2">The Anatomy of a Great Prompt</h2>
+      <p>Strong prompts typically contain some combination of five elements. You don't always need all five — but knowing each one helps you diagnose why a prompt is underperforming.</p>
+
+      <!-- Anatomy diagram -->
+      <div class="infographic-wrap" style="margin:1.5rem 0;">
+        <div style="padding:1.5rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem;">Prompt anatomy — a fully-formed example</div>
+          <div style="background:#0d0d0d; border-radius:8px; padding:1.25rem; font-family:'JetBrains Mono','Fira Code',monospace; font-size:0.875rem; line-height:1.9;">
+            <span class="prompt-part pp-role">You are an experienced B2B marketing copywriter.</span> <span class="prompt-part pp-context">The client sells project management software to mid-market tech companies. The audience is skeptical engineering managers who distrust marketing fluff.</span> <span class="prompt-part pp-task">Write a 3-paragraph email introducing the product's new time-tracking feature.</span> <span class="prompt-part pp-format">Use short sentences. Lead with a problem, not a product. No exclamation marks.</span> <span class="prompt-part pp-constraint">Keep it under 200 words.</span>
+          </div>
+          <div class="anatomy-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#a3e635;"></div> Role</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#60a5fa;"></div> Context</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;"></div> Task</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e879f9;"></div> Format</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f87171;"></div> Constraint</div>
+          </div>
+        </div>
+        <div class="infographic-caption">Role · Context · Task · Format · Constraint — not every prompt needs all five, but each one you add improves precision</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #a3e635;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.8rem; margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.05em;">Role</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Assign the model a persona. This primes it to draw from a relevant subset of its training. <em>"You are a skeptical editor"</em> produces different output than <em>"You are a supportive writing coach"</em> — even with the same task.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #60a5fa;">
+          <div style="font-weight:700; color:#60a5fa; font-size:0.8rem; margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.05em;">Context</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Background the model needs to give you a relevant answer. Who is the audience? What's the purpose? What have you already tried? Don't assume it knows your situation.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #fbbf24;">
+          <div style="font-weight:700; color:#fbbf24; font-size:0.8rem; margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.05em;">Task</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">The explicit ask. Be specific. <em>"Write an email"</em> is too vague. <em>"Write a cold outreach email introducing our API product to a VP of Engineering"</em> is better.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #e879f9;">
+          <div style="font-weight:700; color:#e879f9; font-size:0.8rem; margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.05em;">Format</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">How should the output be structured? Bullet list? JSON? A numbered step-by-step? Markdown headers? The model will make its own formatting choices if you don't specify — and they often don't match what you wanted.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:700; color:#f87171; font-size:0.8rem; margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.05em;">Constraint</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Guardrails: length, tone, what to include, what to avoid. <em>"Don't use the words 'revolutionary' or 'seamless'"</em> is a perfectly valid constraint. Models respond well to negative constraints too.</div>
+        </div>
+
+      </div>
+
+      <h2 id="s3">Before / After: The Real Difference</h2>
+      <p>Abstract principles are useful — but seeing the actual output difference is more convincing. Here are three common scenarios.</p>
+
+      <!-- Example 1 -->
+      <div style="margin:1.5rem 0;">
+        <div style="font-size:0.75rem; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.75rem;">Example 1 — Writing task</div>
+        <div class="before-after">
+          <div class="ba-panel">
+            <div class="ba-label bad">✗ Weak prompt</div>
+            <div class="ba-content">Write me a blog post about AI.</div>
+          </div>
+          <div class="ba-panel">
+            <div class="ba-label good">✓ Strong prompt</div>
+            <div class="ba-content">Write a 600-word blog post for a non-technical audience explaining why context windows matter when choosing an AI model. Use plain English, avoid jargon, and include one concrete analogy. End with 3 actionable takeaways in bullet form.</div>
+          </div>
+        </div>
+        <div style="font-size:0.8rem; color:#525252; margin-top:0.5rem;">The weak prompt will get you generic, unfocused content about AI. The strong prompt will get you something publishable.</div>
+      </div>
+
+      <!-- Example 2 -->
+      <div style="margin:1.5rem 0;">
+        <div style="font-size:0.75rem; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.75rem;">Example 2 — Coding task</div>
+        <div class="before-after">
+          <div class="ba-panel">
+            <div class="ba-label bad">✗ Weak prompt</div>
+            <div class="ba-content">Write a function to process user data.</div>
+          </div>
+          <div class="ba-panel">
+            <div class="ba-label good">✓ Strong prompt</div>
+            <div class="ba-content">Write a Python function that takes a list of dicts, each with keys 'name' (str) and 'score' (int). Return a new list filtered to scores ≥ 80, sorted descending by score. Include type hints, a docstring, and a short example at the bottom.</div>
+          </div>
+        </div>
+        <div style="font-size:0.8rem; color:#525252; margin-top:0.5rem;">Inputs, outputs, constraints, and format — specified. The model now has everything it needs.</div>
+      </div>
+
+      <!-- Example 3 -->
+      <div style="margin:1.5rem 0;">
+        <div style="font-size:0.75rem; color:#737373; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.75rem;">Example 3 — Analysis task</div>
+        <div class="before-after">
+          <div class="ba-panel">
+            <div class="ba-label bad">✗ Weak prompt</div>
+            <div class="ba-content">What do you think about this business idea?</div>
+          </div>
+          <div class="ba-panel">
+            <div class="ba-label good">✓ Strong prompt</div>
+            <div class="ba-content">Act as a skeptical VC investor. I'm going to describe a business idea. Give me your honest assessment: what's the strongest objection an investor would raise, what assumptions am I making that might be wrong, and what one question would you ask before writing a check? Be direct and don't soften criticism.</div>
+          </div>
+        </div>
+        <div style="font-size:0.8rem; color:#525252; margin-top:0.5rem;">Role + specific output structure + explicit permission to be critical = genuinely useful feedback instead of flattery.</div>
+      </div>
+
+      <h2 id="s4">Advanced Techniques</h2>
+
+      <h3>Few-Shot Prompting</h3>
+      <p>Show the model examples of what you want before asking for the real thing. This is especially powerful for formatting, tone, and novel tasks where a description alone is insufficient.</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-label">Few-shot example</span></div>
+        <pre>Convert these job titles to informal descriptions:
+
+Input: Senior Vice President of Product
+Output: The person who decides what gets built
+
+Input: Director of People Operations
+Output: Head of HR (but with a friendlier name)
+
+Input: Chief Revenue Officer
+Output: [your turn]</pre>
+      </div>
+
+      <h3>Chain of Thought (CoT)</h3>
+      <p>Asking a model to reason step by step dramatically improves performance on complex tasks. You can trigger this explicitly:</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-label">Chain-of-thought trigger phrases</span></div>
+        <pre><span class="code-kw">"Let's think through this step by step."</span>
+<span class="code-kw">"Before answering, work through the problem out loud."</span>
+<span class="code-kw">"Show your reasoning, then give me the final answer."</span></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">Why CoT works</div>
+          <div class="callout-text">The model generates its own reasoning as tokens, and those tokens become context for the final answer. Making the model "think out loud" gives it more token-space to reason before committing to a conclusion — which leads to fewer errors on multi-step problems.</div>
+        </div>
+      </div>
+
+      <h3>Structured Outputs</h3>
+      <p>If you need data in a specific shape — for a spreadsheet, an API, or downstream processing — ask for it explicitly.</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-label">Structured output request</span></div>
+        <pre>Extract the following from this job description and return valid JSON only:
+{
+  "title": "...",
+  "salary_range": "...",
+  "required_experience_years": number,
+  "remote": boolean,
+  "tech_stack": ["..."]
+}
+
+Job description: [paste here]</pre>
+      </div>
+
+      <h2 id="s5">Common Mistakes</h2>
+
+      <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Asking for the output without specifying the audience</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">The model has no idea if it's writing for a 12-year-old or a PhD. Always specify. "Explain for a non-technical executive" gets a completely different response than "Explain for a software engineer."</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Leaving length unspecified</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Models default to whatever length feels right — which is often too long. Add word counts, paragraph counts, or qualifiers like "be concise" or "comprehensive" as needed.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Asking for opinions without granting permission to criticize</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Models are trained to be helpful and agreeable. By default, they'll soften feedback. Explicitly say: "Be direct. Don't soften criticism. Tell me what's actually wrong."</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Iterating by re-prompting from scratch</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">If the first response was close but not right, tell the model exactly what to change. "Make it shorter" is weak. "Cut the third paragraph and reduce each bullet to one sentence" is surgical.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Forgetting that models are sycophantic by default</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">If you say "I think X is a great idea," the model will often agree regardless of whether it actually is. Phrase questions to avoid telegraphing your preferred answer when you want an honest assessment.</div>
+        </div>
+
+      </div>
+
+      <!-- INTERACTIVE: Prompt builder -->
+      <div class="interactive-wrap">
+        <div class="interactive-header">
+          <span style="font-size:1rem;">🔧</span>
+          <span class="interactive-title">Interactive — Prompt Builder</span>
+        </div>
+        <div class="interactive-body">
+          <p style="font-size:0.85rem; color:#737373; margin-bottom:1.25rem;">Fill in the components to build a well-structured prompt. Each field is optional — but notice how the output changes as you add more detail.</p>
+
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div>
+              <label style="display:block; font-size:0.7rem; color:#a3e635; text-transform:uppercase; letter-spacing:0.1em; font-weight:700; margin-bottom:0.4rem;">Role</label>
+              <input type="text" id="pb-role" placeholder="e.g. You are a senior UX designer..." style="width:100%; background:#111; border:1px solid #2a2a2a; border-radius:6px; padding:0.5rem 0.75rem; color:#f5f5f5; font-size:0.875rem; font-family:inherit; outline:none;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; color:#60a5fa; text-transform:uppercase; letter-spacing:0.1em; font-weight:700; margin-bottom:0.4rem;">Context</label>
+              <input type="text" id="pb-context" placeholder="e.g. The audience is non-technical. The product is a B2B SaaS tool..." style="width:100%; background:#111; border:1px solid #2a2a2a; border-radius:6px; padding:0.5rem 0.75rem; color:#f5f5f5; font-size:0.875rem; font-family:inherit; outline:none;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; color:#fbbf24; text-transform:uppercase; letter-spacing:0.1em; font-weight:700; margin-bottom:0.4rem;">Task *</label>
+              <input type="text" id="pb-task" placeholder="e.g. Write a 3-paragraph product description..." style="width:100%; background:#111; border:1px solid #2a2a2a; border-radius:6px; padding:0.5rem 0.75rem; color:#f5f5f5; font-size:0.875rem; font-family:inherit; outline:none;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; color:#e879f9; text-transform:uppercase; letter-spacing:0.1em; font-weight:700; margin-bottom:0.4rem;">Format</label>
+              <input type="text" id="pb-format" placeholder="e.g. Use bullet points. No headers. Markdown..." style="width:100%; background:#111; border:1px solid #2a2a2a; border-radius:6px; padding:0.5rem 0.75rem; color:#f5f5f5; font-size:0.875rem; font-family:inherit; outline:none;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; color:#f87171; text-transform:uppercase; letter-spacing:0.1em; font-weight:700; margin-bottom:0.4rem;">Constraints</label>
+              <input type="text" id="pb-constraint" placeholder="e.g. Under 200 words. No jargon. Avoid exclamation marks..." style="width:100%; background:#111; border:1px solid #2a2a2a; border-radius:6px; padding:0.5rem 0.75rem; color:#f5f5f5; font-size:0.875rem; font-family:inherit; outline:none;">
+            </div>
+          </div>
+
+          <div style="margin-top:1.25rem;">
+            <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.5rem;">Your assembled prompt:</div>
+            <div id="pb-output" style="background:#0d0d0d; border:1px solid #2a2a2a; border-radius:8px; padding:1.1rem; font-family:'JetBrains Mono','Fira Code',monospace; font-size:0.85rem; line-height:1.8; min-height:80px; color:#737373;">
+              Fill in the Task field above to get started…
+            </div>
+          </div>
+
+          <div id="pb-score" style="margin-top:0.75rem; font-size:0.8rem; color:#737373;"></div>
+
+          <button id="pb-copy" onclick="copyPrompt()" style="display:none; margin-top:0.75rem; background:#1c1c1c; border:1px solid #2a2a2a; color:#a3a3a3; padding:0.45rem 1rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-family:inherit; transition:all 0.15s;">
+            Copy prompt
+          </button>
+        </div>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Key Takeaways from Module 04</div>
+          <div class="callout-text">
+            <strong>1.</strong> Use Role · Context · Task · Format · Constraint as your prompt checklist.<br>
+            <strong>2.</strong> Few-shot examples are more powerful than long descriptions for style/tone.<br>
+            <strong>3.</strong> Chain-of-thought dramatically improves complex reasoning tasks.<br>
+            <strong>4.</strong> Models are sycophantic by default — explicitly grant permission to criticize.<br>
+            <strong>5.</strong> Iterate surgically, not by restarting.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">Why it's a skill</a>
+          <a href="#s2">Anatomy of a prompt</a>
+          <a href="#s3">Before / After examples</a>
+          <a href="#s4">Advanced techniques</a>
+          <a href="#s5">Common mistakes</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~25 min read<br>
+          🟢&nbsp; Beginner–Intermediate<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-label">Up Next</div>
+        <a href="05-ai-providers.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 05: AI Providers: Who's Who →
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="03-tokens-and-context.html" class="fnav-prev">← Module 03: Tokens &amp; Context</a>
+      <a href="05-ai-providers.html" class="fnav-next">Module 05: AI Providers →</a>
+    </div>
+  </div>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // TOC
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Prompt Builder ────────────────────────────────────────
+    function updatePrompt() {
+      const role       = document.getElementById('pb-role').value.trim();
+      const context    = document.getElementById('pb-context').value.trim();
+      const task       = document.getElementById('pb-task').value.trim();
+      const format     = document.getElementById('pb-format').value.trim();
+      const constraint = document.getElementById('pb-constraint').value.trim();
+
+      const out = document.getElementById('pb-output');
+      const score = document.getElementById('pb-score');
+      const copyBtn = document.getElementById('pb-copy');
+
+      if (!task) {
+        out.innerHTML = '<span style="color:#525252;">Fill in the Task field above to get started…</span>';
+        score.innerHTML = '';
+        copyBtn.style.display = 'none';
+        return;
+      }
+
+      let parts = [];
+      let filled = 0;
+      if (role)       { parts.push(`<span style="color:#a3e635;">${escHtml(role)}</span>`); filled++; }
+      if (context)    { parts.push(`<span style="color:#60a5fa;">${escHtml(context)}</span>`); filled++; }
+      parts.push(`<span style="color:#fbbf24;">${escHtml(task)}</span>`);
+      if (format)     { parts.push(`<span style="color:#e879f9;">${escHtml(format)}</span>`); filled++; }
+      if (constraint) { parts.push(`<span style="color:#f87171;">${escHtml(constraint)}</span>`); filled++; }
+
+      out.innerHTML = parts.join(' ');
+
+      const total = filled + 1;
+      const stars = '★'.repeat(total) + '☆'.repeat(Math.max(0, 5 - total));
+      score.innerHTML = `<span style="color:#fbbf24;">${stars}</span> <span style="color:#525252;">Prompt strength: ${total}/5 components filled</span>`;
+      copyBtn.style.display = 'inline-block';
+    }
+
+    function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function copyPrompt() {
+      const role       = document.getElementById('pb-role').value.trim();
+      const context    = document.getElementById('pb-context').value.trim();
+      const task       = document.getElementById('pb-task').value.trim();
+      const format     = document.getElementById('pb-format').value.trim();
+      const constraint = document.getElementById('pb-constraint').value.trim();
+      const text = [role, context, task, format, constraint].filter(Boolean).join(' ');
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('pb-copy');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy prompt'; }, 1500);
+      });
+    }
+
+    ['pb-role','pb-context','pb-task','pb-format','pb-constraint'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePrompt);
+    });
+  </script>
+
+</body>
+</html>

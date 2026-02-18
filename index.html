@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI in 2026 — From Zero to Genuinely Fluent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: '#141414',
+            'surface-elevated': '#1c1c1c',
+            border: '#2a2a2a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0a0a0a; }
+
+    /* Module card hover */
+    .module-card {
+      transition: background-color 0.2s ease, border-left-color 0.2s ease, transform 0.2s ease;
+    }
+    .module-card:hover {
+      background-color: #1c1c1c;
+      transform: translateY(-1px);
+    }
+    .module-card:hover .card-arrow {
+      color: #a3e635;
+    }
+    .module-card:hover .card-left-border {
+      border-left-color: #bef264;
+    }
+
+    /* Filter pill active */
+    .filter-pill { cursor: pointer; transition: all 0.15s ease; }
+    .filter-pill.active {
+      background-color: #a3e635;
+      color: #0a0a0a;
+    }
+    .filter-pill:not(.active):hover {
+      background-color: #1c1c1c;
+      border-color: #525252;
+    }
+
+    /* Hero gradient */
+    .hero-gradient {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(163,230,53,0.08) 0%, transparent 70%);
+    }
+
+    /* Fade hidden cards */
+    .module-card.hidden-card {
+      display: none;
+    }
+
+    /* CTA button */
+    .btn-primary {
+      background: #a3e635;
+      color: #0a0a0a;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover {
+      background: #bef264;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      border: 1px solid #2a2a2a;
+      color: #a3a3a3;
+      font-weight: 500;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: #525252;
+      color: #f5f5f5;
+    }
+
+    /* Section divider */
+    .section-divider {
+      border-top: 1px solid #2a2a2a;
+    }
+  </style>
+</head>
+<body class="font-sans text-neutral-100 antialiased">
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 border-b border-[#2a2a2a]" style="background: rgba(10,10,10,0.92); backdrop-filter: blur(12px);">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
+      <span class="text-lime-400 font-semibold text-sm tracking-wide">AI IN 2026</span>
+      <a href="https://github.com" target="_blank" class="text-neutral-500 hover:text-neutral-300 text-sm transition-colors">GitHub →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero-gradient pt-32 pb-20 px-6">
+    <div class="max-w-4xl mx-auto">
+      <p class="text-lime-400 text-xs font-semibold tracking-[0.2em] uppercase mb-5">Your guide to AI in 2026</p>
+      <h1 class="text-5xl md:text-6xl font-black text-neutral-100 leading-tight mb-6">
+        From Zero to<br>
+        Genuinely <span class="text-lime-400">Fluent.</span>
+      </h1>
+      <p class="text-neutral-400 text-lg md:text-xl max-w-xl mb-10 leading-relaxed">
+        17 self-contained modules. No prerequisites. Choose your path and go as deep as you want.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="modules/01-what-is-ai.html" class="btn-primary px-5 py-2.5 rounded-lg text-sm inline-block">
+          Start Here →
+        </a>
+        <button onclick="scrollToModules()" class="btn-secondary px-5 py-2.5 rounded-lg text-sm">
+          View All Modules
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="border-t border-b border-[#2a2a2a] py-6 px-6" style="background: #141414;">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div>
+        <div class="text-2xl font-bold text-neutral-100">17</div>
+        <div class="text-xs text-neutral-500 mt-0.5">Modules</div>
+      </div>
+      <div>
+        <div class="text-2xl font-bold text-neutral-100">~6 hrs</div>
+        <div class="text-xs text-neutral-500 mt-0.5">Total content</div>
+      </div>
+      <div>
+        <div class="text-2xl font-bold text-neutral-100">5</div>
+        <div class="text-xs text-neutral-500 mt-0.5">Interactive visuals</div>
+      </div>
+      <div>
+        <div class="text-2xl font-bold text-neutral-100">Free</div>
+        <div class="text-xs text-neutral-500 mt-0.5">No account needed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUGGESTED PATHS -->
+  <section class="px-6 pt-16 pb-10" id="modules">
+    <div class="max-w-7xl mx-auto">
+      <p class="text-lime-400 text-xs font-semibold tracking-[0.2em] uppercase mb-4">Suggested Paths</p>
+      <div class="flex flex-wrap gap-2" id="filter-pills">
+        <button class="filter-pill active text-xs font-medium px-4 py-1.5 rounded-full border border-[#2a2a2a]" data-filter="all">All Modules</button>
+        <button class="filter-pill text-xs font-medium px-4 py-1.5 rounded-full border border-[#2a2a2a] text-neutral-400" data-filter="understand">Understand AI</button>
+        <button class="filter-pill text-xs font-medium px-4 py-1.5 rounded-full border border-[#2a2a2a] text-neutral-400" data-filter="use-better">Use AI Better</button>
+        <button class="filter-pill text-xs font-medium px-4 py-1.5 rounded-full border border-[#2a2a2a] text-neutral-400" data-filter="build">Build with AI</button>
+        <button class="filter-pill text-xs font-medium px-4 py-1.5 rounded-full border border-[#2a2a2a] text-neutral-400" data-filter="safety">Safety &amp; Ethics</button>
+        <button class="filter-pill text-xs font-medium px-4 py-1.5 rounded-full border border-[#2a2a2a] text-neutral-400" data-filter="coding">New to Coding</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE GRID -->
+  <main class="px-6 pb-24">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="module-grid">
+
+      <!-- Module 01 -->
+      <a href="modules/01-what-is-ai.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="understand">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 01</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">What Is AI, Really?</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">From rules-based systems to LLMs — a grounded history and clear-eyed look at what AI actually is.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 15 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Video</span>
+        </div>
+      </a>
+
+      <!-- Module 02 -->
+      <a href="modules/02-how-llms-work.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="understand">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded">Intermediate</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 02</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">How LLMs Actually Work</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Neural networks, transformers, attention, and why scale matters — without the math degree.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 25 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Interactive</span>
+        </div>
+      </a>
+
+      <!-- Module 03 -->
+      <a href="modules/03-tokens-and-context.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="understand">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded">Intermediate</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 03</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">Tokens, Context Windows &amp; Memory</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Why your AI forgets things, what a token costs, and how to manage long conversations.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Interactive</span>
+        </div>
+      </a>
+
+      <!-- Module 04 -->
+      <a href="modules/04-prompt-engineering.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="use-better understand">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 04</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">Prompt Engineering</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">The anatomy of a great prompt, few-shot examples, chain-of-thought, and structured outputs.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 25 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Examples</span>
+        </div>
+      </a>
+
+      <!-- Module 05 -->
+      <a href="modules/05-ai-providers.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="use-better">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 05</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">AI Providers: Who's Who</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Claude, ChatGPT, Gemini, Grok, Perplexity — what each one is best at and what it costs.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Comparison</span>
+        </div>
+      </a>
+
+      <!-- Module 06 -->
+      <a href="modules/06-local-llms.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-blue-400 rounded-xl p-5 no-underline" data-tags="use-better build">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded">Intermediate</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 06</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">Local LLMs: AI on Your Machine</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Run Ollama, LM Studio, or Jan.ai locally. Private, free, offline — and easier than you think.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 25 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Walkthrough</span>
+        </div>
+      </a>
+
+      <!-- Module 07 -->
+      <a href="modules/07-mcp-and-tools.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-blue-400 rounded-xl p-5 no-underline" data-tags="use-better build">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded">Intermediate</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 07</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">MCPs &amp; Tools: Giving AI Hands</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">How AI calls external functions — web search, calendars, files — and what MCP makes possible.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Diagram + Video</span>
+        </div>
+      </a>
+
+      <!-- Module 08 -->
+      <a href="modules/08-ai-agents.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-amber-400 rounded-xl p-5 no-underline" data-tags="use-better build">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">Advanced</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 08</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">AI Agents &amp; Agentic Workflows</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Memory, planning, autonomy, the ReAct loop, and multi-agent systems — and where they still fail.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 25 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Diagram</span>
+        </div>
+      </a>
+
+      <!-- Module 09 -->
+      <a href="modules/09-creative-ai.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="use-better">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 09</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">Creative AI: Images, Video, Audio &amp; 3D</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Midjourney, Sora, Suno, ElevenLabs, Luma — the tools turning text into every medium.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 30 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Gallery</span>
+        </div>
+      </a>
+
+      <!-- Module 10 -->
+      <a href="modules/10-ai-coding.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-blue-400 rounded-xl p-5 no-underline" data-tags="build">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded">Intermediate</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 10</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">AI-Assisted Coding (Vibe Coding)</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Cursor, Copilot, Windsurf — how to direct AI to write code you can actually trust and ship.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 25 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Examples</span>
+        </div>
+      </a>
+
+      <!-- Module 10b -->
+      <a href="modules/10b-coding-toolbox.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="build coding">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 10b</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">The Coding Toolbox</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">HTML, CSS, JS, Python, React, APIs — what each one is, when you need it, and how they stack.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 30 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Decision Tree</span>
+        </div>
+      </a>
+
+      <!-- Module 10c -->
+      <a href="modules/10c-vscode-and-dev-environment.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="build coding">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 10c</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">VS Code &amp; the Dev Environment</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Learn the layout once, use it everywhere. VS Code, Cursor, Windsurf — they all look the same.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Diagram</span>
+        </div>
+      </a>
+
+      <!-- Module 11 -->
+      <a href="modules/11-ai-at-work.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="use-better">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 11</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">AI at Work: Practical Automation</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Docs, email, meetings, CRMs, spreadsheets — where AI saves the most time per week.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Use Cases</span>
+        </div>
+      </a>
+
+      <!-- Module 12 -->
+      <a href="modules/12-safety-and-validation.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-red-400 rounded-xl p-5 no-underline" data-tags="safety use-better">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 12</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">Safety, Hallucination &amp; Validation</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Why AI makes things up, how to catch it, and a 5-point checklist before you trust any output.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Checklist</span>
+        </div>
+      </a>
+
+      <!-- Module 13 -->
+      <a href="modules/13-ethics-and-privacy.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-red-400 rounded-xl p-5 no-underline" data-tags="safety">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 13</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">Ethics, Privacy &amp; Responsible Use</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">What data you're sharing, copyright risks, deepfakes, and how to build your own AI policy.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 20 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Scenarios</span>
+        </div>
+      </a>
+
+      <!-- Module 14 -->
+      <a href="modules/14-ai-search.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-lime-400 rounded-xl p-5 no-underline" data-tags="use-better">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-lime-400 bg-lime-400/10 px-2 py-0.5 rounded">Beginner</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 14</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">AI Search: Replacing Google</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Perplexity, Gemini, ChatGPT with web — when AI search wins and when to stick with Google.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 15 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Comparison</span>
+        </div>
+      </a>
+
+      <!-- Module 15 -->
+      <a href="modules/15-rag-and-embeddings.html" class="module-card card-left-border block bg-[#141414] border border-[#2a2a2a] border-l-4 border-l-amber-400 rounded-xl p-5 no-underline" data-tags="build">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">Advanced</span>
+            </div>
+            <p class="text-neutral-500 text-xs font-medium mb-1">Module 15 — Optional</p>
+            <h3 class="text-neutral-100 font-semibold text-base mb-2 leading-snug">RAG, Embeddings &amp; AI on Your Own Data</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">Vector databases, retrieval-augmented generation, and building AI that actually knows your stuff.</p>
+          </div>
+          <span class="card-arrow text-neutral-600 text-lg mt-0.5 flex-shrink-0 transition-colors">→</span>
+        </div>
+        <div class="flex items-center gap-3 mt-4 pt-4 border-t border-[#2a2a2a]">
+          <span class="text-neutral-500 text-xs">⏱ 30 min</span>
+          <span class="text-neutral-700 text-xs">·</span>
+          <span class="text-neutral-500 text-xs">Article + Diagram + Code</span>
+        </div>
+      </a>
+
+    </div><!-- /grid -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#2a2a2a] px-6 py-10">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <span class="text-lime-400 font-semibold text-sm">AI IN 2026</span>
+        <p class="text-neutral-600 text-xs mt-1">A self-guided curriculum for AI literacy. No account required.</p>
+      </div>
+      <p class="text-neutral-700 text-xs">Static site. No tracking. No dependencies.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Filter pills
+    const pills = document.querySelectorAll('.filter-pill');
+    const cards = document.querySelectorAll('.module-card');
+
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const filter = pill.dataset.filter;
+
+        pills.forEach(p => {
+          p.classList.remove('active');
+          p.classList.add('text-neutral-400');
+        });
+        pill.classList.add('active');
+        pill.classList.remove('text-neutral-400');
+
+        cards.forEach(card => {
+          if (filter === 'all') {
+            card.style.display = '';
+          } else {
+            const tags = card.dataset.tags || '';
+            card.style.display = tags.includes(filter) ? '' : 'none';
+          }
+        });
+      });
+    });
+
+    // Scroll to modules
+    function scrollToModules() {
+      document.getElementById('modules').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>

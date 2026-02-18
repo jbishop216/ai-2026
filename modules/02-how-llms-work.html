@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 02: How LLMs Actually Work — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Transformer visual */
+    #transformer-demo canvas { display:block; width:100%; }
+    .step-btn {
+      background: #1c1c1c; border: 1px solid #2a2a2a; color: #a3a3a3;
+      padding: 0.4rem 1rem; border-radius: 6px; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.15s; font-family: inherit;
+    }
+    .step-btn:hover, .step-btn.active {
+      background: #a3e635; color: #0a0a0a; border-color: #a3e635; font-weight: 600;
+    }
+    .token-chip {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono','Fira Code',monospace;
+      margin: 0.15rem;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 02 · Beginner–Intermediate · 25 min</p>
+      <h1 class="module-title">How LLMs Actually Work</h1>
+      <p class="module-intro">Neural networks, transformers, attention, and why scale matters — explained clearly, without the math degree. Plus an interactive walkthrough you can play with.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">3Blue1Brown's visual explanation of transformers is the best 30 minutes you can spend on this topic before reading.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 02 — How LLMs Work (3Blue1Brown) -->
+      <!-- Lite embed: click thumbnail to load iframe (avoids Error 153 on page load) -->
+      <div class="video-wrap">
+        <div class="yt-lite" id="yt-02"
+          style="background-image:url('https://i.ytimg.com/vi/wjZofJX0v4M/hqdefault.jpg');"
+          onclick="var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/wjZofJX0v4M?autoplay=1';f.title='How LLMs Work';f.allow='autoplay;fullscreen';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:none;';this.style.position='relative';this.innerHTML='';this.appendChild(f);">
+          <div class="yt-play">
+            <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+          <div class="yt-title">But what is a GPT? Visual intro to transformers — 3Blue1Brown</div>
+        </div>
+      </div>
+      <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener" class="yt-link-btn">
+        ▶ Watch on YouTube
+      </a>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <article class="prose">
+
+      <h2 id="s1">The Core Idea in One Sentence</h2>
+      <p>A large language model is a neural network trained to predict the next token in a sequence — and when you train that network on essentially all of human text, at enormous scale, the result turns out to be surprisingly general.</p>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">A useful mental model</div>
+          <div class="callout-text">Imagine someone who has read every book, article, forum post, and code repository ever written. They can't look things up — they can only respond one word at a time, always choosing the word that best fits what came before. That's roughly what a large language model is doing.</div>
+        </div>
+      </div>
+
+      <h2 id="s2">Neural Networks, Plain English</h2>
+      <p>A neural network is a mathematical system loosely inspired by how brains work. It's made of layers of simple units (neurons) connected by weights. When you feed it an input, values flow through the network and produce an output.</p>
+      <p>Training means adjusting those weights millions or billions of times, nudging the network toward outputs that match what you want. For an LLM, the training signal is simple: <strong>predict the next token correctly</strong>. That's it. But do that on hundreds of billions of examples, and something remarkable happens.</p>
+
+      <!-- Inline diagram: layers -->
+      <div class="infographic-wrap">
+        <div style="padding:2rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.5rem;">Simplified neural network</div>
+          <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; justify-content:center;">
+            <!-- Input -->
+            <div style="text-align:center;">
+              <div style="font-size:0.65rem; color:#737373; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.5rem;">Input</div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+              </div>
+            </div>
+            <div style="color:#2a2a2a; font-size:1.5rem;">→</div>
+            <!-- Hidden 1 -->
+            <div style="text-align:center;">
+              <div style="font-size:0.65rem; color:#737373; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.5rem;">Hidden</div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+              </div>
+            </div>
+            <div style="color:#2a2a2a; font-size:1.5rem;">→</div>
+            <!-- Hidden 2 -->
+            <div style="text-align:center;">
+              <div style="font-size:0.65rem; color:#737373; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.5rem;">Hidden</div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+              </div>
+            </div>
+            <div style="color:#2a2a2a; font-size:1.5rem;">→</div>
+            <!-- Output -->
+            <div style="text-align:center;">
+              <div style="font-size:0.65rem; color:#737373; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.5rem;">Output</div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #a3e635;box-shadow:0 0 10px rgba(163,230,53,0.2);"></div>
+                <div style="width:36px;height:36px;border-radius:50%;background:#1c1c1c;border:2px solid #2a2a2a;"></div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:0.75rem; color:#525252; margin-top:0.5rem;">Real LLMs have hundreds of layers and billions of parameters — but the concept is identical.</div>
+        </div>
+        <div class="infographic-caption">A neural network: input flows through hidden layers to produce an output</div>
+      </div>
+
+      <h2 id="s3">What Is a Transformer?</h2>
+      <p>In 2017, a team at Google published a paper called <em>"Attention Is All You Need."</em> The architecture they described — the Transformer — became the foundation of every major AI model in existence today.</p>
+      <p>The Transformer's key innovation was the <strong>attention mechanism</strong>: a way for the model to weigh how relevant each word in the input is to every other word. Instead of processing text left to right like previous models, the Transformer processes the entire input simultaneously, building a rich map of relationships.</p>
+
+      <!-- Attention diagram -->
+      <div class="infographic-wrap">
+        <div style="padding:1.75rem; font-family:'JetBrains Mono','Fira Code',monospace;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; text-align:center; margin-bottom:1.25rem;">Attention example: "The animal didn't cross the street because <span style="color:#a3e635;">it</span> was too tired"</div>
+          <div style="text-align:center; margin-bottom:1rem;">
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">The</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.07); border-color:#2a2a2a; color:#d4d4d4;">animal</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">didn't</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">cross</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">the</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">street</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">because</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.25); border-color:#a3e635; color:#a3e635; font-weight:600;">it</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">was</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">too</span>
+            <span class="token-chip" style="background:rgba(163,230,53,0.03); border-color:#1c1c1c;">tired</span>
+          </div>
+          <div style="font-size:0.75rem; color:#737373; text-align:center; line-height:1.6;">
+            When processing <span style="color:#a3e635;">"it"</span>, attention weights tell the model to look hard at <span style="color:#d4d4d4;">"animal"</span>.<br>
+            That's how it knows "it" refers to the animal, not the street.
+          </div>
+        </div>
+        <div class="infographic-caption">Attention mechanism — the model learns which tokens to focus on when predicting each next word</div>
+      </div>
+
+      <h2 id="s4">From Tokens to Responses</h2>
+      <p>When you send a message to Claude or ChatGPT, here's roughly what happens:</p>
+
+      <div style="display:flex; flex-direction:column; gap:0; margin:1.5rem 0; border:1px solid #2a2a2a; border-radius:10px; overflow:hidden;">
+
+        <div style="display:flex; gap:1rem; padding:1rem 1.25rem; background:#141414; border-bottom:1px solid #2a2a2a;">
+          <div style="color:#a3e635; font-weight:700; font-size:0.8rem; min-width:1.5rem;">1</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.25rem;">Tokenization</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6;">Your text is split into tokens — roughly 3–4 characters on average. "Unhelpfulness" might be 3 tokens: <code>Un</code> <code>help</code> <code>fulness</code>.</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; padding:1rem 1.25rem; background:#141414; border-bottom:1px solid #2a2a2a;">
+          <div style="color:#a3e635; font-weight:700; font-size:0.8rem; min-width:1.5rem;">2</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.25rem;">Embedding</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6;">Each token is converted into a high-dimensional vector — a list of thousands of numbers representing its meaning in context.</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; padding:1rem 1.25rem; background:#141414; border-bottom:1px solid #2a2a2a;">
+          <div style="color:#a3e635; font-weight:700; font-size:0.8rem; min-width:1.5rem;">3</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.25rem;">Attention layers</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6;">The transformer processes all tokens simultaneously across many layers of attention — building up a rich understanding of how every token relates to every other.</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; padding:1rem 1.25rem; background:#141414; border-bottom:1px solid #2a2a2a;">
+          <div style="color:#a3e635; font-weight:700; font-size:0.8rem; min-width:1.5rem;">4</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.25rem;">Probability distribution</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6;">The output is a probability score over the entire vocabulary — every possible next token, ranked. The model samples from this distribution.</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; padding:1rem 1.25rem; background:#141414;">
+          <div style="color:#a3e635; font-weight:700; font-size:0.8rem; min-width:1.5rem;">5</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.25rem;">Repeat</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6;">The new token is appended to the input, and the whole process runs again. One token at a time, until the response is complete.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- INTERACTIVE: Transformer walkthrough -->
+      <div class="interactive-wrap" id="transformer-demo">
+        <div class="interactive-header">
+          <span style="font-size:1rem;">⚡</span>
+          <span class="interactive-title">Interactive — Transformer Walkthrough</span>
+        </div>
+        <div class="interactive-body">
+          <p style="font-size:0.85rem; color:#737373; margin-bottom:1.25rem;">Step through what happens to a sentence when the model processes it.</p>
+
+          <div style="margin-bottom:1.25rem;">
+            <input id="demo-input" type="text" value="The cat sat on the mat" maxlength="60"
+              style="width:100%; background:#1c1c1c; border:1px solid #2a2a2a; border-radius:8px; padding:0.6rem 0.875rem; color:#f5f5f5; font-size:0.9rem; font-family:inherit; outline:none;"
+              placeholder="Type a short sentence...">
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.5rem;">
+            <button class="step-btn active" data-step="0">1. Tokenize</button>
+            <button class="step-btn" data-step="1">2. Embed</button>
+            <button class="step-btn" data-step="2">3. Attend</button>
+            <button class="step-btn" data-step="3">4. Predict</button>
+          </div>
+
+          <div id="demo-display" style="background:#111; border:1px solid #2a2a2a; border-radius:8px; padding:1.25rem; min-height:140px;">
+            <!-- Filled by JS -->
+          </div>
+
+          <div id="demo-explanation" style="margin-top:1rem; font-size:0.85rem; color:#737373; line-height:1.65;">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <h2 id="s5">Why Scale Changes Everything</h2>
+      <p>The question researchers kept asking was: if you make the network bigger and train it on more data, does it just get <em>better</em> at existing tasks, or does something more interesting happen?</p>
+      <p>The answer was both. Larger models got better at known tasks — but they also developed capabilities that weren't explicitly trained for. This is called <strong>emergence</strong>.</p>
+
+      <div class="infographic-wrap">
+        <div style="padding:1.5rem 2rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; text-align:center; margin-bottom:1.5rem;">Emergent capabilities by scale</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;">
+            <div style="text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">🤏</div>
+              <div style="font-size:0.7rem; font-weight:700; color:#737373; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.4rem;">Small models<br>~1–7B params</div>
+              <div style="font-size:0.8rem; color:#525252; line-height:1.5;">Basic text completion, short QA, simple classification</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">💪</div>
+              <div style="font-size:0.7rem; font-weight:700; color:#a3a3a3; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.4rem;">Medium models<br>~13–70B params</div>
+              <div style="font-size:0.8rem; color:#737373; line-height:1.5;">Multi-step reasoning, code generation, translation, summarization</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;">🚀</div>
+              <div style="font-size:0.7rem; font-weight:700; color:#a3e635; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.4rem;">Large models<br>100B+ params</div>
+              <div style="font-size:0.8rem; color:#a3a3a3; line-height:1.5;">Complex reasoning, few-shot learning, creative synthesis, novel problem solving</div>
+            </div>
+          </div>
+        </div>
+        <div class="infographic-caption">Capabilities that emerge only at scale — nobody programmed them in explicitly</div>
+      </div>
+
+      <h2 id="s6">What the Model "Knows" vs. What It "Thinks"</h2>
+      <p>This distinction matters enormously in practice.</p>
+      <p>During training, the model absorbs patterns from text. It learns that Paris is the capital of France not because it has a fact database, but because that association appeared countless times in training data. When you ask it something, it <em>generates</em> a response that pattern-matches to its training.</p>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">This Is Why Hallucination Happens</div>
+          <div class="callout-text">When the model doesn't have a strong training signal for a specific fact, it doesn't say "I don't know" — it generates the most plausible-seeming answer. That's not a bug being fixed; it's a fundamental property of the architecture. <strong>Always verify high-stakes outputs independently.</strong></div>
+        </div>
+      </div>
+
+      <p>The model also has a knowledge cutoff — a date after which it hasn't seen data. Ask it about events after that date and it may confabulate confidently. The fix: use models with web access for current information, or supply the relevant context yourself.</p>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Key Takeaways from Module 02</div>
+          <div class="callout-text">
+            <strong>1.</strong> LLMs predict the next token — scaled to enormous data and model size.<br>
+            <strong>2.</strong> The Transformer's attention mechanism is what makes this work at scale.<br>
+            <strong>3.</strong> Larger models gain emergent capabilities not explicitly trained for.<br>
+            <strong>4.</strong> Models generate — they don't look up. Hallucination is a feature of the architecture, not a fixable bug.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-deeper">
+        <span class="callout-icon">🔍</span>
+        <div class="callout-body">
+          <div class="callout-title">Go Deeper</div>
+          <div class="callout-text">Andrej Karpathy's <em>makemore</em> and <em>nanoGPT</em> on GitHub show you exactly how to build a small transformer from scratch in Python. It's 200 lines and one of the best learning resources in the field.</div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">The core idea</a>
+          <a href="#s2">Neural networks</a>
+          <a href="#s3">What is a Transformer?</a>
+          <a href="#s4">Tokens to responses</a>
+          <a href="#s5">Why scale changes everything</a>
+          <a href="#s6">Know vs. think</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~25 min read<br>
+          🔵&nbsp; Intermediate<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-label">Up Next</div>
+        <a href="03-tokens-and-context.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 03: Tokens, Context &amp; Memory →
+        </a>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="01-what-is-ai.html" class="fnav-prev">← Module 01: What Is AI?</a>
+      <a href="03-tokens-and-context.html" class="fnav-next">Module 03: Tokens, Context &amp; Memory →</a>
+    </div>
+  </div>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // Sidebar TOC
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Transformer Interactive ──────────────────────────────
+    const COLORS = ['#a3e635','#60a5fa','#fb923c','#e879f9','#34d399','#fbbf24','#f87171','#a78bfa'];
+    const EXPLANATIONS = [
+      `<strong style="color:#f5f5f5;">Step 1 — Tokenization</strong><br>The input text is split into tokens. Tokens aren't words — they're roughly 3–4 character chunks. Common words are one token; rare words split into several. This is why changing spelling affects model behavior: different spelling = different tokens.`,
+      `<strong style="color:#f5f5f5;">Step 2 — Embedding</strong><br>Each token is converted into a vector — a list of thousands of numbers. Words with similar meanings cluster together in this high-dimensional space. "cat" and "kitten" are close; "cat" and "quantum" are far apart. These numbers are what the transformer actually processes.`,
+      `<strong style="color:#f5f5f5;">Step 3 — Attention</strong><br>The attention mechanism asks: "for each token, which other tokens matter most right now?" It computes weighted relationships across the whole input simultaneously. The highlighted token below pays the most attention to the tokens that are most relevant to predicting what comes next.`,
+      `<strong style="color:#f5f5f5;">Step 4 — Next token prediction</strong><br>After flowing through many attention layers, the model outputs a probability distribution over its entire vocabulary (~50,000 tokens for GPT-style models). The most likely candidates are shown below. The model samples from this — which is why responses vary even for identical prompts.`
+    ];
+
+    let currentStep = 0;
+
+    function naiveTokenize(text) {
+      // Simple demo tokenization — not real BPE
+      const words = text.trim().split(/\s+/);
+      const tokens = [];
+      words.forEach(w => {
+        if (w.length <= 4) tokens.push(w);
+        else if (w.length <= 8) tokens.push(w.slice(0, Math.ceil(w.length/2)), w.slice(Math.ceil(w.length/2)));
+        else tokens.push(w.slice(0,3), w.slice(3,6), w.slice(6));
+      });
+      return tokens.filter(t => t.length > 0);
+    }
+
+    function renderStep(step) {
+      const input = document.getElementById('demo-input').value || 'The cat sat on the mat';
+      const tokens = naiveTokenize(input);
+      const display = document.getElementById('demo-display');
+      const explanation = document.getElementById('demo-explanation');
+
+      explanation.innerHTML = EXPLANATIONS[step];
+
+      if (step === 0) {
+        // Show tokens as chips
+        display.innerHTML = '<div style="font-size:0.75rem;color:#525252;margin-bottom:0.75rem;">Tokens (' + tokens.length + '):</div>' +
+          tokens.map((t, i) =>
+            `<span class="token-chip" style="background:${COLORS[i % COLORS.length]}22; border-color:${COLORS[i % COLORS.length]}55; color:${COLORS[i % COLORS.length]};">${t}</span>`
+          ).join('') +
+          `<div style="margin-top:1rem;font-size:0.75rem;color:#525252;">≈ ${tokens.length} tokens · ~$${(tokens.length * 0.0000025).toFixed(5)} at GPT-5.2 pricing</div>`;
+
+      } else if (step === 1) {
+        // Show vectors as bars
+        display.innerHTML = '<div style="font-size:0.75rem;color:#525252;margin-bottom:0.75rem;">Embedding vectors (simplified — real vectors have ~4,000 dimensions):</div>' +
+          tokens.slice(0, 5).map((t, i) => {
+            const bars = Array.from({length: 8}, (_, j) => {
+              const h = 20 + Math.abs(Math.sin(i * 7 + j * 3)) * 60;
+              return `<div style="width:6px;height:${h}px;background:${COLORS[i % COLORS.length]};border-radius:2px;opacity:0.7;"></div>`;
+            }).join('');
+            return `<div style="margin-bottom:0.5rem;display:flex;align-items:center;gap:0.75rem;">
+              <span style="font-family:monospace;font-size:0.75rem;color:${COLORS[i % COLORS.length]};width:60px;flex-shrink:0;">${t}</span>
+              <div style="display:flex;align-items:flex-end;gap:2px;">${bars}</div>
+            </div>`;
+          }).join('') +
+          (tokens.length > 5 ? `<div style="font-size:0.75rem;color:#525252;">+ ${tokens.length - 5} more tokens…</div>` : '');
+
+      } else if (step === 2) {
+        // Show attention heatmap
+        const focused = tokens[Math.floor(tokens.length / 2)];
+        display.innerHTML = '<div style="font-size:0.75rem;color:#525252;margin-bottom:0.75rem;">Attention weights when processing "<span style="color:#a3e635;">' + focused + '</span>":</div>' +
+          tokens.map((t, i) => {
+            const isFocused = t === focused;
+            const weight = isFocused ? 1 : Math.max(0.05, Math.abs(Math.sin(i * 2.3 + 1)));
+            const pct = Math.round(weight * 100);
+            return `<div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+              <span style="font-family:monospace;font-size:0.8rem;color:${isFocused ? '#a3e635' : '#737373'};width:70px;flex-shrink:0;">${t}</span>
+              <div style="flex:1;background:#1c1c1c;border-radius:4px;height:8px;overflow:hidden;">
+                <div style="width:${pct}%;height:100%;background:${isFocused ? '#a3e635' : '#2a2a2a'};border-radius:4px;transition:width 0.4s;"></div>
+              </div>
+              <span style="font-size:0.7rem;color:#525252;width:32px;text-align:right;">${pct}%</span>
+            </div>`;
+          }).join('');
+
+      } else if (step === 3) {
+        // Show probability distribution
+        const candidates = [
+          { token: ' there', prob: 28 },
+          { token: ' down', prob: 19 },
+          { token: ' by', prob: 14 },
+          { token: ' with', prob: 11 },
+          { token: ' in', prob: 8 },
+          { token: ' and', prob: 6 },
+          { token: ' again', prob: 5 },
+          { token: ' quietly', prob: 4 },
+        ];
+        display.innerHTML = '<div style="font-size:0.75rem;color:#525252;margin-bottom:0.75rem;">Next token probabilities after "' + input + '":</div>' +
+          candidates.map((c, i) =>
+            `<div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+              <span style="font-family:monospace;font-size:0.8rem;color:${i===0?'#a3e635':'#737373'};width:80px;flex-shrink:0;">${c.token}</span>
+              <div style="flex:1;background:#1c1c1c;border-radius:4px;height:8px;overflow:hidden;">
+                <div style="width:${c.prob}%;height:100%;background:${i===0?'#a3e635':'#2a2a2a'};border-radius:4px;"></div>
+              </div>
+              <span style="font-size:0.7rem;color:#525252;width:32px;text-align:right;">${c.prob}%</span>
+            </div>`
+          ).join('') +
+          '<div style="margin-top:0.75rem;font-size:0.75rem;color:#525252;">…and ~49,992 more tokens at &lt;1% each</div>';
+      }
+    }
+
+    // Button wiring
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStep = parseInt(btn.dataset.step);
+        renderStep(currentStep);
+      });
+    });
+
+    // Re-render on input
+    document.getElementById('demo-input').addEventListener('input', () => renderStep(currentStep));
+
+    // Initial render
+    renderStep(0);
+  </script>
+
+</body>
+</html>

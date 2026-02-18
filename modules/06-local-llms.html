@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 06: Local LLMs — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .tool-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.375rem 1.5rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .tool-card:hover { background: #1c1c1c; border-color: #3a3a3a; }
+    .model-chip {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono','Fira Code', monospace;
+      padding: 0.2em 0.55em;
+      border-radius: 4px;
+      margin: 0.15rem;
+      background: rgba(163,230,53,0.08);
+      color: #a3e635;
+      border: 1px solid rgba(163,230,53,0.2);
+    }
+    .step-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1rem 1.25rem;
+      background: #141414;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-num {
+      color: #a3e635;
+      font-weight: 900;
+      font-size: 0.85rem;
+      min-width: 1.5rem;
+      padding-top: 0.1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 06 · Intermediate · 25 min</p>
+      <h1 class="module-title">Local LLMs: AI on Your Own Machine</h1>
+      <p class="module-intro">Private, free, offline, and more capable than you'd expect. Running AI locally isn't just for researchers anymore — the tooling in 2026 makes it genuinely accessible.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A quick walkthrough of getting Ollama running and pulling your first model — under 10 minutes.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 06 — Local LLMs / Ollama
+           Replace VIDEO_ID with YouTube ID -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "Ollama tutorial 2025" · "run LLM locally beginners" · "LM Studio walkthrough"</div>
+        </div>
+        <!-- <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Running Local LLMs" allowfullscreen></iframe> -->
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <article class="prose">
+
+      <h2 id="s1">Why Run Locally?</h2>
+      <p>Cloud AI — Claude, ChatGPT, Gemini — is convenient, constantly updated, and requires no setup. So why would anyone bother running a model on their own machine?</p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.8rem; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">Reasons to run locally</div>
+          <ul style="font-size:0.875rem; color:#a3a3a3; line-height:1.7; padding-left:1.1rem; margin:0;">
+            <li>Complete privacy — data never leaves your machine</li>
+            <li>No usage costs once set up</li>
+            <li>Works offline, on a plane, in an air-gapped environment</li>
+            <li>No rate limits, no API key management</li>
+            <li>Experiment with fine-tuning and custom models</li>
+          </ul>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#f87171; font-size:0.8rem; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">Trade-offs to know</div>
+          <ul style="font-size:0.875rem; color:#a3a3a3; line-height:1.7; padding-left:1.1rem; margin:0;">
+            <li>Smaller models than frontier cloud models</li>
+            <li>Slower on CPU-only hardware</li>
+            <li>Requires some setup (though much less than it used to)</li>
+            <li>No multimodal or real-time web by default</li>
+            <li>You manage updates yourself</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">The hardware reality in 2026</div>
+          <div class="callout-text">A capable 7B–13B parameter model runs well on a modern laptop with 16GB RAM — CPU only. With 32GB and a decent GPU (Apple Silicon, NVIDIA RTX 3060+), you can run 70B models at usable speed. Models have gotten smaller and more capable simultaneously, so the hardware bar keeps dropping.</div>
+        </div>
+      </div>
+
+      <h2 id="s2">The Tools</h2>
+      <p>Three tools cover 95% of local LLM use cases. Pick the one that matches your comfort level.</p>
+
+      <div style="display:flex; flex-direction:column; gap:1rem; margin:1.5rem 0;">
+
+        <!-- Ollama -->
+        <div class="tool-card" style="border-left:4px solid #a3e635;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+            <div style="font-size:1.25rem;">🦙</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:1rem;">Ollama</div>
+              <div style="font-size:0.75rem; color:#737373;">ollama.com · Mac / Linux / Windows · Free</div>
+            </div>
+            <div style="margin-left:auto;">
+              <span style="font-size:0.7rem; background:rgba(163,230,53,0.1); color:#a3e635; padding:0.2em 0.6em; border-radius:4px; font-weight:700;">Recommended for most</span>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">The easiest path to running models locally. Ollama wraps models in a clean CLI — you download a model with one command and run it with another. It also serves a local API endpoint compatible with OpenAI's format, meaning you can point tools like Open WebUI, Cursor, or your own code at it seamlessly.</p>
+          <div>
+            <span class="model-chip">llama3.3</span>
+            <span class="model-chip">mistral</span>
+            <span class="model-chip">phi4</span>
+            <span class="model-chip">gemma3</span>
+            <span class="model-chip">qwen2.5</span>
+            <span class="model-chip">deepseek-r1</span>
+            <span class="model-chip">codellama</span>
+            <span style="font-size:0.75rem; color:#525252;">+ 100s more</span>
+          </div>
+        </div>
+
+        <!-- LM Studio -->
+        <div class="tool-card" style="border-left:4px solid #60a5fa;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+            <div style="font-size:1.25rem;">🖥️</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:1rem;">LM Studio</div>
+              <div style="font-size:0.75rem; color:#737373;">lmstudio.ai · Mac / Windows / Linux · Free</div>
+            </div>
+            <div style="margin-left:auto;">
+              <span style="font-size:0.7rem; background:rgba(96,165,250,0.1); color:#60a5fa; padding:0.2em 0.6em; border-radius:4px; font-weight:700;">Best GUI experience</span>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">A polished desktop application with a ChatGPT-style chat interface, built-in model browser (search and download from Hugging Face), hardware recommendations, and a local server mode. If you're uncomfortable with the terminal, start here. No command line required at all.</p>
+          <div style="font-size:0.8rem; color:#525252;">Supports all GGUF-format models · Shows VRAM/RAM usage · Built-in system prompt editor</div>
+        </div>
+
+        <!-- Jan.ai -->
+        <div class="tool-card" style="border-left:4px solid #a78bfa;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+            <div style="font-size:1.25rem;">🔒</div>
+            <div>
+              <div style="font-weight:700; color:#f5f5f5; font-size:1rem;">Jan.ai</div>
+              <div style="font-size:0.75rem; color:#737373;">jan.ai · Mac / Windows / Linux · Open source</div>
+            </div>
+            <div style="margin-left:auto;">
+              <span style="font-size:0.7rem; background:rgba(167,139,250,0.1); color:#a78bfa; padding:0.2em 0.6em; border-radius:4px; font-weight:700;">Privacy-first</span>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;">Fully open-source local AI platform with a clean interface. Jan stores everything locally — conversations, settings, models — and has an extension system for adding capabilities. Good choice for the privacy-conscious or developers who want a customizable foundation.</p>
+        </div>
+
+      </div>
+
+      <h2 id="s3">Getting Started with Ollama</h2>
+      <p>From zero to running your first local model in under 10 minutes:</p>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; overflow:hidden; margin:1.5rem 0;">
+
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">Install Ollama</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6; margin-bottom:0.5rem;">Go to <span style="color:#a3e635;">ollama.com</span> and download the installer for your OS. On Mac it's a standard .dmg; on Linux one command handles it.</div>
+            <div class="code-block" style="margin:0;">
+              <div class="code-block-header"><span class="code-block-label">Linux one-liner</span></div>
+              <pre>curl -fsSL https://ollama.com/install.sh | sh</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">Pull a model</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6; margin-bottom:0.5rem;">Open your terminal and run. This downloads the model weights (~4–5GB for a 7B model). You only do this once.</div>
+            <div class="code-block" style="margin:0;">
+              <div class="code-block-header"><span class="code-block-label">Terminal</span></div>
+              <pre><span class="code-kw">ollama pull</span> llama3.2          <span class="code-cmt"># 3B — fastest, ~2GB</span>
+<span class="code-kw">ollama pull</span> llama3.3          <span class="code-cmt"># 70B — most capable, ~40GB</span>
+<span class="code-kw">ollama pull</span> phi4              <span class="code-cmt"># Microsoft's efficient model</span>
+<span class="code-kw">ollama pull</span> deepseek-r1:7b   <span class="code-cmt"># Strong reasoning, small size</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">Run it</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6; margin-bottom:0.5rem;">Start an interactive chat session directly in your terminal:</div>
+            <div class="code-block" style="margin:0;">
+              <div class="code-block-header"><span class="code-block-label">Terminal</span></div>
+              <pre><span class="code-kw">ollama run</span> llama3.2
+<span class="code-cmt">>>> Send a message (/? for help)</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">4</div>
+          <div>
+            <div style="font-weight:600; color:#f5f5f5; font-size:0.9rem; margin-bottom:0.3rem;">(Optional) Add a chat UI</div>
+            <div style="font-size:0.85rem; color:#737373; line-height:1.6; margin-bottom:0.5rem;">Ollama runs a local API on <code>localhost:11434</code>. Point any compatible interface at it — <strong>Open WebUI</strong> is a polished ChatGPT-style frontend you can run locally via Docker:</div>
+            <div class="code-block" style="margin:0;">
+              <div class="code-block-header"><span class="code-block-label">Docker (optional)</span></div>
+              <pre>docker run -d -p 3000:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  ghcr.io/open-webui/open-webui:main</pre>
+            </div>
+            <div style="font-size:0.8rem; color:#525252; margin-top:0.5rem;">Then open <code>localhost:3000</code> in your browser for a full chat interface against your local model.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <h2 id="s4">Choosing a Model</h2>
+      <p>The local model landscape moves fast. Here's a practical guide to what's worth running in 2026:</p>
+
+      <div style="overflow-x:auto; margin:1.5rem 0;">
+        <table class="compare-table" style="min-width:560px;">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Size</th>
+              <th>Best for</th>
+              <th>RAM needed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-accent">Llama 3.2 3B</td>
+              <td>~2GB</td>
+              <td>Fast responses, low-power devices</td>
+              <td>8GB+</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Llama 3.3 70B</td>
+              <td>~40GB</td>
+              <td>Best quality, near-frontier capability</td>
+              <td>64GB+ (or GPU)</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Phi-4 (Microsoft)</td>
+              <td>~8GB</td>
+              <td>Strong reasoning for its size, efficient</td>
+              <td>16GB+</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Mistral 7B</td>
+              <td>~4GB</td>
+              <td>General purpose, well-rounded</td>
+              <td>8GB+</td>
+            </tr>
+            <tr>
+              <td class="td-accent">DeepSeek-R1 7B</td>
+              <td>~5GB</td>
+              <td>Reasoning tasks, math, logic</td>
+              <td>16GB+</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Qwen 2.5 Coder</td>
+              <td>~4–14GB</td>
+              <td>Code generation and completion</td>
+              <td>8GB+</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Gemma 3 (Google)</td>
+              <td>~3–9GB</td>
+              <td>Multilingual, instruction-following</td>
+              <td>8GB+</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="s5">Quantization: Why a 70B Model Fits on a Laptop</h2>
+      <p>Model files are distributed as <strong>GGUF</strong> format, almost always quantized. Quantization compresses the model's weights — instead of storing each number at full 32-bit floating point precision, you use 4-bit or 8-bit. You lose a small amount of accuracy but gain a massive reduction in file size and memory usage.</p>
+
+      <div class="infographic-wrap">
+        <div style="padding:1.5rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem;">Quantization levels for a 7B model</div>
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <span style="font-family:monospace; font-size:0.8rem; color:#a3e635; width:60px; flex-shrink:0;">Q2_K</span>
+              <div style="flex:1; background:#1c1c1c; border-radius:4px; height:8px; overflow:hidden;"><div style="width:20%; height:100%; background:#f87171; border-radius:4px;"></div></div>
+              <span style="font-size:0.75rem; color:#737373; width:160px;">~3GB · Quality degraded</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <span style="font-family:monospace; font-size:0.8rem; color:#a3e635; width:60px; flex-shrink:0;">Q4_K_M</span>
+              <div style="flex:1; background:#1c1c1c; border-radius:4px; height:8px; overflow:hidden;"><div style="width:45%; height:100%; background:#a3e635; border-radius:4px;"></div></div>
+              <span style="font-size:0.75rem; color:#a3e635; width:160px; font-weight:600;">~4.5GB · Sweet spot ✓</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <span style="font-family:monospace; font-size:0.8rem; color:#a3e635; width:60px; flex-shrink:0;">Q5_K_M</span>
+              <div style="flex:1; background:#1c1c1c; border-radius:4px; height:8px; overflow:hidden;"><div style="width:60%; height:100%; background:#fbbf24; border-radius:4px;"></div></div>
+              <span style="font-size:0.75rem; color:#737373; width:160px;">~5.5GB · Very good quality</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <span style="font-family:monospace; font-size:0.8rem; color:#a3e635; width:60px; flex-shrink:0;">Q8_0</span>
+              <div style="flex:1; background:#1c1c1c; border-radius:4px; height:8px; overflow:hidden;"><div style="width:85%; height:100%; background:#60a5fa; border-radius:4px;"></div></div>
+              <span style="font-size:0.75rem; color:#737373; width:160px;">~7.5GB · Near-lossless</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <span style="font-family:monospace; font-size:0.8rem; color:#a3e635; width:60px; flex-shrink:0;">F16</span>
+              <div style="flex:1; background:#1c1c1c; border-radius:4px; height:8px; overflow:hidden;"><div style="width:100%; height:100%; background:#737373; border-radius:4px;"></div></div>
+              <span style="font-size:0.75rem; color:#525252; width:160px;">~14GB · Full precision</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem; font-size:0.75rem; color:#525252;">Ollama handles quantization automatically. When browsing models manually, Q4_K_M is the standard recommendation.</div>
+        </div>
+        <div class="infographic-caption">Quantization lets a 14GB full-precision model fit in 4.5GB with minimal quality loss</div>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Key Takeaways from Module 06</div>
+          <div class="callout-text">
+            <strong>1.</strong> Local LLMs are now genuinely accessible — Ollama takes under 10 minutes to set up.<br>
+            <strong>2.</strong> Trade capability for privacy and cost, not the other way around.<br>
+            <strong>3.</strong> 7B models are practical on any modern laptop; 70B models need more RAM but are near-frontier.<br>
+            <strong>4.</strong> Q4_K_M quantization is the default sweet spot — good quality, half the file size.<br>
+            <strong>5.</strong> Ollama's API is OpenAI-compatible — most tools that work with ChatGPT work with it.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">Why run locally?</a>
+          <a href="#s2">The tools</a>
+          <a href="#s3">Getting started with Ollama</a>
+          <a href="#s4">Choosing a model</a>
+          <a href="#s5">Quantization explained</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~25 min read<br>
+          🔵&nbsp; Intermediate<br>
+          📄&nbsp; Article + Walkthrough
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-label">Up Next</div>
+        <a href="07-mcp-and-tools.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 07: MCPs &amp; Tools →
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="05-ai-providers.html" class="fnav-prev">← Module 05: AI Providers</a>
+      <a href="07-mcp-and-tools.html" class="fnav-next">Module 07: MCPs &amp; Tools →</a>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const a = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+  </script>
+</body>
+</html>

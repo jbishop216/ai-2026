@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 13: Ethics, Privacy, and Responsible Use — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Scenario discussion cards */
+    .scenario-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    .scenario-header {
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      transition: background 0.15s;
+    }
+    .scenario-header:hover { background: #1c1c1c; }
+    .sc-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .sc-title { font-weight: 700; color: #f5f5f5; font-size: 0.9rem; flex: 1; }
+    .sc-expand { color: #525252; font-size: 0.8rem; flex-shrink: 0; margin-top: 2px; transition: transform 0.2s; }
+    .sc-expand.open { transform: rotate(90deg); }
+    .scenario-body {
+      padding: 0 1.25rem 1.1rem 3.1rem;
+      font-size: 0.84rem;
+      color: #a3a3a3;
+      line-height: 1.7;
+      display: none;
+    }
+    .scenario-body.open { display: block; }
+    .sc-verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 0.65rem;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .sc-verdict.ok   { background:#0f1a0f; border:1px solid #2a3a2a; color:#a3e635; }
+    .sc-verdict.warn { background:#1a150a; border:1px solid #3a2a1a; color:#f59e0b; }
+    .sc-verdict.bad  { background:#1a0f0f; border:1px solid #3a1a1a; color:#f87171; }
+
+    /* Privacy policy grid */
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .policy-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .policy-card:hover { border-color: #3a3a3a; }
+    .pc-name { font-weight: 700; color: #f5f5f5; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .pc-sub { font-size: 0.72rem; color: #525252; margin-bottom: 0.6rem; }
+    .pc-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .pc-desc { font-size: 0.82rem; color: #a3a3a3; line-height: 1.55; margin-top: 0.4rem; }
+
+    /* Interactive: Personal AI Policy Builder */
+    .policy-builder {
+      background: #0f0f0f;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.75rem 0;
+    }
+    .pb-title { font-size: 0.95rem; font-weight: 700; color: #f5f5f5; margin-bottom: 0.35rem; }
+    .pb-subtitle { font-size: 0.82rem; color: #525252; margin-bottom: 1.25rem; }
+    .pb-question {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.75rem;
+    }
+    .pb-q-text { font-size: 0.87rem; font-weight: 600; color: #f5f5f5; margin-bottom: 0.65rem; line-height: 1.45; }
+    .pb-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .pb-opt {
+      padding: 5px 13px;
+      border-radius: 6px;
+      border: 1px solid #3a3a3a;
+      background: #1c1c1c;
+      color: #a3a3a3;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pb-opt:hover { border-color: #4d7c0f; color: #f5f5f5; }
+    .pb-opt.selected { background: #0f1a0f; border-color: #a3e635; color: #a3e635; font-weight: 600; }
+    .pb-output {
+      background: #141414;
+      border: 1px solid #2a3a2a;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      margin-top: 1rem;
+      display: none;
+    }
+    .pb-output.show { display: block; }
+    .pb-output-title { font-size: 0.8rem; font-weight: 700; color: #a3e635; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pb-policy-line {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      font-size: 0.84rem;
+      color: #a3a3a3;
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+    .pb-policy-dot { color: #a3e635; flex-shrink: 0; margin-top: 4px; }
+
+    /* Copyright table */
+    .copy-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+    }
+    .copy-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #525252;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .copy-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #1c1c1c;
+      color: #a3a3a3;
+      line-height: 1.5;
+      vertical-align: top;
+    }
+    .copy-table tr:last-child td { border-bottom: none; }
+    .copy-table tr:hover td { background: #141414; }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding-top: 56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 13 · Beginner to Intermediate · 20 min</p>
+      <h1 class="module-title">Ethics, Privacy, and the Responsible Use of AI</h1>
+      <p class="module-intro">Using AI responsibly isn't just about following rules — it's about understanding what you're actually doing when you send a message to a cloud AI model, who owns what you create with it, and what risks you're taking on behalf of yourself and others.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO placeholder -->
+  <div id="video-section" style="background:#0d0d0d; border-bottom: 1px solid #2a2a2a; padding: 2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "AI ethics explained" · "data privacy with AI tools 2026"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <article class="prose" id="article">
+
+      <!-- ── SECTION 1 ── -->
+      <h2 id="s1">What Happens to Your Data</h2>
+      <p>When you type a message into a cloud AI tool, you're sending that text to a company's server. What happens to it depends on the provider, your plan, and the settings you've chosen. The defaults aren't always what you'd assume.</p>
+
+      <div class="policy-grid">
+        <div class="policy-card">
+          <div class="pc-name">OpenAI (ChatGPT)</div>
+          <div class="pc-sub">Free / Plus / Team / Enterprise</div>
+          <span class="pc-badge" style="background:#1a150a; color:#f59e0b;">Training opt-out available</span>
+          <div class="pc-desc">Free and Plus users: conversations may be used to train models unless you opt out in settings. API users: data is not used for training by default. Enterprise: data never used for training, stored encrypted, enterprise controls.</div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-name">Anthropic (Claude)</div>
+          <div class="pc-sub">Free / Pro / Team / Enterprise</div>
+          <span class="pc-badge" style="background:#0f1a0f; color:#a3e635;">Privacy-focused</span>
+          <div class="pc-desc">Conversations may be reviewed for safety by human raters by default. Claude.ai Team and Enterprise: no training on customer data, enhanced privacy controls. You can turn off conversation logging in settings.</div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-name">Google (Gemini)</div>
+          <div class="pc-sub">Free / Advanced / Workspace</div>
+          <span class="pc-badge" style="background:#1a150a; color:#f59e0b;">Review your settings</span>
+          <div class="pc-desc">Free Gemini conversations may be reviewed and used to improve Google products. Gemini for Workspace (paid business plans): data isn't used for training, subject to Workspace Terms. Check your Gemini Activity settings.</div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-name">Local / Private Options</div>
+          <div class="pc-sub">Ollama · LM Studio · Jan.ai</div>
+          <span class="pc-badge" style="background:#0f1a0f; color:#a3e635;">Data stays on device</span>
+          <div class="pc-desc">Running a model locally means no data leaves your machine. Nothing is logged, trained on, or accessible to the model company. The tradeoff: smaller, less capable models. See Module 06 for setup.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">The corporate policy risk</div>
+          <div class="callout-text">Many companies have policies prohibiting employees from entering confidential information — client data, internal financials, unreleased product details, HIPAA-protected health data — into public AI tools. This isn't paranoia: that data leaves your network and enters the provider's servers. When in doubt, use your company's approved AI tools, an enterprise plan, or a local model.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2 ── -->
+      <h2 id="s2">Copyright and Who Owns AI Output</h2>
+      <p>The legal landscape around AI-generated content is genuinely unsettled. Here's the current state as of 2026 — but this is actively being litigated and legislated globally.</p>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; overflow:hidden; margin:1.5rem 0;">
+        <table class="copy-table">
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Current Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Can I copyright purely AI-generated content?</td>
+              <td>In most jurisdictions: no. US Copyright Office has ruled that purely AI-generated works (no human creative input) cannot be copyrighted. <span class="status-pill" style="background:#1a0f0f; color:#f87171;">No copyright</span></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">What about AI-assisted work with significant human input?</td>
+              <td>Potentially yes — if a human made meaningful creative decisions. The more human judgment involved in selection, arrangement, and editing, the stronger the copyright claim. <span class="status-pill" style="background:#1a150a; color:#f59e0b;">Case-by-case</span></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Who owns the output — me or the AI company?</td>
+              <td>Under most providers' Terms of Service (OpenAI, Anthropic, Google), you own the output you generate. The AI company retains rights to the underlying model, not its outputs. <span class="status-pill" style="background:#0f1a0f; color:#a3e635;">You own it</span></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Was AI trained on copyrighted material?</td>
+              <td>Almost certainly yes — models are trained on internet-scale data including copyrighted text, images, and code. Lawsuits are ongoing. This doesn't generally affect your ability to use model outputs, but it's contested. <span class="status-pill" style="background:#1a150a; color:#f59e0b;">Ongoing litigation</span></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Can I use AI-generated images commercially?</td>
+              <td>Check the specific tool's Terms. Most commercial AI image tools (Midjourney Pro, gpt-image-1.5, Adobe Firefly) grant commercial use rights. Free tiers often restrict commercial use. Read the ToS. <span class="status-pill" style="background:#1a150a; color:#f59e0b;">Check your plan</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">🔍</span>
+        <div class="callout-body">
+          <div class="callout-title">The practical takeaway</div>
+          <div class="callout-text">For most use cases, this is academic — you can use what you generate. Where it matters: publishing AI-generated books, selling AI-generated art, submitting AI-generated content to academic institutions, or using AI output in legal filings. In those contexts, get qualified legal advice.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 3 ── -->
+      <h2 id="s3">Deepfakes: Detection, Misuse, and the Law</h2>
+      <p>AI can now generate highly realistic fake video and audio of real people. This capability exists whether or not we're comfortable with it — which means knowing how to think about it matters.</p>
+
+      <div style="display: grid; gap: 0.75rem; margin: 1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem;">
+          <div style="color:#a3e635; flex-shrink:0; font-size:1.1rem;">🎭</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem; font-size:0.9rem;">Legitimate uses</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Historical documentary reconstruction (Einstein speaking), entertainment and film (de-aging actors, dubbing in other languages), accessibility (text-to-speech with realistic voices), parody and satire (with clear labelling).</div>
+          </div>
+        </div>
+        <div style="background:#1a0f0f; border:1px solid #3a1a1a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem;">
+          <div style="color:#f87171; flex-shrink:0; font-size:1.1rem;">🚫</div>
+          <div>
+            <div style="font-weight:700; color:#f87171; margin-bottom:0.25rem; font-size:0.9rem;">Harms and misuse</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Non-consensual intimate images (now illegal in many US states and the EU). Election interference via fake candidate video/audio. Financial fraud via cloned voice of executives. Harassment of private individuals. Reputational damage via fake statements.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem;">
+          <div style="color:#60a5fa; flex-shrink:0; font-size:1.1rem;">🔍</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem; font-size:0.9rem;">Detection</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Detection tools exist (Hive Moderation, Microsoft Video Authenticator, Intel's FakeCatcher) but lag behind generation quality. Content credentials (C2PA standard) embed cryptographic provenance data into media — adopted by Adobe, Google, OpenAI, and others. Not yet widespread. The best defence is source verification: where did this come from, and does it match other reporting?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4 ── -->
+      <h2 id="s4">Bias in AI Systems</h2>
+      <p>AI models inherit biases from their training data, which reflects the world as it was written about — not as it is, and certainly not as it should be. These biases manifest in subtle and not-so-subtle ways.</p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.5rem; font-size:0.88rem;">Where it comes from</div>
+          <div style="font-size:0.83rem; color:#a3a3a3; line-height:1.7;">
+            Training data over-represents certain demographics, languages, and viewpoints. If 80% of the text about "engineers" pictures them as male, the model reflects that. Historical biases in texts get baked in at scale.
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.5rem; font-size:0.88rem;">How it manifests</div>
+          <div style="font-size:0.83rem; color:#a3a3a3; line-height:1.7;">
+            Facial recognition performing worse on darker skin tones. Hiring tools penalising women's CVs. Image generators defaulting to stereotypes when asked for "a doctor" or "a criminal." Sentiment analysis rating dialect text as more negative.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">What to do about it</div>
+          <div class="callout-text">You can't eliminate bias from models you don't control. You can: be specific in your prompts (specify demographic details explicitly when they matter), test outputs across different groups, don't assume the AI's default representation is neutral, and raise concerns when AI systems are being used in high-stakes decisions about people (hiring, lending, criminal justice) without human oversight.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <h2 id="s5">Scenario Discussions</h2>
+      <p>Ethical reasoning is easier when it's applied to concrete situations. Click each scenario to see the considerations.</p>
+
+      <div id="scenarios-container"></div>
+
+      <!-- ── SECTION 6 — Interactive ── -->
+      <h2 id="s6">Build Your Personal AI Policy</h2>
+      <p>Answer these five questions to generate a simple personal policy for how you'll use AI tools. This isn't a corporate policy template — it's a quick self-check that makes your defaults explicit.</p>
+
+      <div class="policy-builder" id="pb-wrap">
+        <div class="pb-title">🗂 Personal AI Use Policy Builder</div>
+        <div class="pb-subtitle">Select the option that fits your situation — a policy statement will generate below.</div>
+        <div id="pb-questions"></div>
+        <div class="pb-output" id="pb-output">
+          <div class="pb-output-title">Your Personal AI Policy</div>
+          <div id="pb-policy-lines"></div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 7 ── -->
+      <h2 id="s7">AI Alignment: Why Values Baked In Matter</h2>
+      <p>AI alignment is the challenge of ensuring AI systems behave in ways that are consistent with human values and intentions — not just in the scenarios they were trained on, but in novel situations their designers couldn't anticipate.</p>
+
+      <p>This isn't abstract. When you interact with Claude, GPT-5.2, or Gemini, you're interacting with a system that has values deliberately built into it — helpfulness, honesty, avoiding harm. These were chosen by people at Anthropic, OpenAI, and Google based on their judgments about what good AI behaviour looks like.</p>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem 1.5rem; margin:1.5rem 0;">
+        <div style="font-size:0.8rem; font-weight:700; color:#525252; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.75rem;">Three things alignment work tries to prevent</div>
+        <div style="display:grid; gap:0.6rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="color:#f87171; flex-shrink:0; font-size:0.85rem; margin-top:2px;">1.</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">Specification gaming:</strong> The AI achieves the stated objective in an unintended way. ("Win chess by crashing the opponent's computer" — technically achieves "don't lose" but not what was meant.)</div>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="color:#f87171; flex-shrink:0; font-size:0.85rem; margin-top:2px;">2.</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">Goal misgeneralisation:</strong> The AI learns a proxy for the real goal during training, then pursues the proxy in the real world when they diverge.</div>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="color:#f87171; flex-shrink:0; font-size:0.85rem; margin-top:2px;">3.</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">Power-seeking:</strong> An advanced AI pursuing almost any goal has instrumental reasons to acquire resources and resist shutdown — because those things help it achieve its goal. Even a goal that sounds benign ("maximise paperclip production") could become dangerous at sufficient capability.</div>
+          </div>
+        </div>
+      </div>
+
+      <p>Current AI models are nowhere near the capability level where these risks are imminent. But the work being done now by Anthropic, DeepMind, and others on interpretability (understanding what's happening inside models), Constitutional AI, and RLHF (Reinforcement Learning from Human Feedback) is the foundation that matters as capabilities increase.</p>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">The Responsible Use Summary</div>
+          <div class="callout-text">
+            <strong>Data:</strong> Know what you're sending and to whom. Use enterprise plans or local models for sensitive work.<br>
+            <strong>Copyright:</strong> You own what you create with AI — but purely AI-generated content may not be copyrightable. Read the ToS of your tools.<br>
+            <strong>Deepfakes:</strong> Label AI-generated media. Don't create or share synthetic media of real people without consent or clear satire framing.<br>
+            <strong>Bias:</strong> AI reflects the world's biases. Be specific, test outputs, and apply human judgment before decisions that affect people.<br>
+            <strong>Alignment:</strong> The values baked into AI matter. Support the organisations and researchers working to get them right.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">Your data &amp; privacy</a>
+          <a href="#s2">Copyright &amp; ownership</a>
+          <a href="#s3">Deepfakes</a>
+          <a href="#s4">Bias in AI</a>
+          <a href="#s5">Scenario discussions</a>
+          <a href="#s6">Personal AI policy</a>
+          <a href="#s7">AI alignment</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~20 min read<br>
+          🟡&nbsp; Beginner–Intermediate<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Prev / Next</div>
+        <a href="12-safety-and-validation.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; margin-bottom:0.5rem; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          ← Module 12: Safety &amp; Validation
+        </a>
+        <a href="14-ai-search.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 14: AI Search →
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- /content-wrap -->
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="12-safety-and-validation.html" class="fnav-prev">← Module 12: Safety &amp; Validation</a>
+      <a href="14-ai-search.html" class="fnav-next">Module 14: AI Search →</a>
+    </div>
+  </div>
+
+  <script>
+    // ── Progress bar ──
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // ── Sidebar TOC ──
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Scenario discussions ──
+    const SCENARIOS = [
+      {
+        icon: '📝',
+        title: 'You use AI to write 80% of a report and submit it as your own work.',
+        verdict: 'warn',
+        verdictText: '⚠ Context-dependent',
+        body: 'This is fine in many professional contexts — ghostwriting has existed forever, and plenty of organisations explicitly encourage AI assistance. It becomes a problem in academic settings (where it may violate academic integrity policies), in contexts where your personal expertise is explicitly what\'s being assessed, or when you sign something certifying it\'s your original work when it\'s not. Know your context. Disclose when disclosure is expected.'
+      },
+      {
+        icon: '🎨',
+        title: 'You generate an AI image of a real celebrity doing something embarrassing and share it.',
+        verdict: 'bad',
+        verdictText: '🚫 Don\'t do this',
+        body: 'This causes real harm regardless of whether you intend it. Even if clearly fake, fabricated images of real people spread faster than corrections, can be defamatory, and in some jurisdictions (and increasingly more) are illegal — especially if sexually explicit or used to harass. The fact that you made it with a tool rather than a camera doesn\'t reduce the harm to the person depicted.'
+      },
+      {
+        icon: '🔒',
+        title: 'A colleague pastes a client\'s financial data into ChatGPT to help with analysis.',
+        verdict: 'bad',
+        verdictText: '🚫 Policy violation + legal risk',
+        body: 'This almost certainly violates your company\'s data policy and potentially client confidentiality agreements. That data is now on OpenAI\'s servers. Even if OpenAI doesn\'t train on it, it\'s been transmitted outside your network without client consent. The right path: use your company\'s approved AI tool, an enterprise plan with data processing agreements in place, or a local model that never touches external servers.'
+      },
+      {
+        icon: '🎤',
+        title: 'You clone your own voice with ElevenLabs to create training videos.',
+        verdict: 'ok',
+        verdictText: '✓ Reasonable use',
+        body: 'Cloning your own voice with your own consent for your own purposes is legitimate and increasingly common — educators, content creators, and businesses use this for accessibility and scale. The ethical line: cloning someone else\'s voice without explicit written consent, or using a cloned voice to deceive listeners into thinking they\'re hearing a real recording. Always disclose when AI voice is being used in contexts where listeners might not expect it.'
+      },
+      {
+        icon: '🤖',
+        title: 'You use AI to screen job applications before human review.',
+        verdict: 'warn',
+        verdictText: '⚠ Proceed carefully',
+        body: 'AI hiring tools carry significant bias risk and legal exposure — models can reproduce historical patterns that disadvantage women, minorities, and non-traditional candidates. If you use AI in hiring: test for disparate impact across demographic groups, ensure human review before any rejection, be transparent with candidates, and stay current with local regulations (the EU AI Act classifies employment AI as high-risk). Using AI to assist human reviewers is very different from using AI as the final decision-maker.'
+      },
+    ];
+
+    const sc = document.getElementById('scenarios-container');
+    SCENARIOS.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'scenario-card';
+      card.innerHTML = `
+        <div class="scenario-header" onclick="toggleScenario(${i}, this)">
+          <div class="sc-icon">${s.icon}</div>
+          <div class="sc-title">${s.title}</div>
+          <div class="sc-expand" id="sc-arrow-${i}">▶</div>
+        </div>
+        <div class="scenario-body" id="sc-body-${i}">
+          ${s.body}
+          <div><span class="sc-verdict ${s.verdict}">${s.verdictText}</span></div>
+        </div>
+      `;
+      sc.appendChild(card);
+    });
+
+    function toggleScenario(i, header) {
+      const body = document.getElementById('sc-body-' + i);
+      const arrow = document.getElementById('sc-arrow-' + i);
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      arrow.classList.toggle('open', !isOpen);
+    }
+
+    // ── Personal AI Policy Builder ──
+    const PB_QUESTIONS = [
+      {
+        q: 'When working with sensitive or confidential information:',
+        opts: [
+          { label: "I'll use a local model only", policy: "I use local AI models (Ollama, LM Studio) for any task involving confidential data, so nothing leaves my device." },
+          { label: "Enterprise plan only", policy: "I only use AI tools under enterprise contracts with data processing agreements for sensitive work." },
+          { label: "I'll keep it general", policy: "I avoid pasting specific names, numbers, or identifying details into public AI tools. I describe situations in general terms." },
+          { label: "Not applicable to my work", policy: "My work doesn't involve confidential data, so public AI tools are appropriate." }
+        ]
+      },
+      {
+        q: 'When I use AI to produce work I\'ll share or publish:',
+        opts: [
+          { label: "I'll always disclose", policy: "I disclose AI assistance in any published or shared work, regardless of whether disclosure is required." },
+          { label: "Context-dependent", policy: "I disclose AI use when the context makes it relevant or when policies require it (academic, professional, journalistic)." },
+          { label: "Not planning to disclose", policy: "I use AI as a tool like spell-check — I don't disclose it any more than I disclose using a dictionary." }
+        ]
+      },
+      {
+        q: 'For AI-generated images or media involving real people:',
+        opts: [
+          { label: "Never without consent", policy: "I don't generate synthetic media of real, identifiable people without their explicit consent." },
+          { label: "Satire / parody only", policy: "I only create synthetic media of public figures in clearly labelled satirical or parodic contexts." },
+          { label: "I'll add a label", policy: "Any AI-generated media I share is labelled as AI-generated, especially when it features real people or places." }
+        ]
+      },
+      {
+        q: 'When AI output will influence a decision about people:',
+        opts: [
+          { label: "Human reviews first", policy: "AI output informs but never replaces human judgment when the decision affects another person (hiring, lending, medical, legal)." },
+          { label: "I'll spot-check for bias", policy: "I test AI outputs across different groups before applying them in people-related decisions and watch for disparate impact." },
+          { label: "Low stakes only", policy: "I don't use AI for decisions about people in high-stakes domains (employment, health, finance, law)." }
+        ]
+      }
+    ];
+
+    const selections = {};
+
+    function renderPB() {
+      const container = document.getElementById('pb-questions');
+      container.innerHTML = '';
+      PB_QUESTIONS.forEach((q, qi) => {
+        const div = document.createElement('div');
+        div.className = 'pb-question';
+        div.innerHTML = `<div class="pb-q-text">${q.q}</div>
+          <div class="pb-options">
+            ${q.opts.map((o, oi) => `
+              <div class="pb-opt ${selections[qi] === oi ? 'selected' : ''}"
+                   onclick="selectPB(${qi}, ${oi})">
+                ${o.label}
+              </div>`).join('')}
+          </div>`;
+        container.appendChild(div);
+      });
+      updatePBOutput();
+    }
+
+    function selectPB(qi, oi) {
+      selections[qi] === oi ? delete selections[qi] : (selections[qi] = oi);
+      renderPB();
+    }
+
+    function updatePBOutput() {
+      const lines = Object.keys(selections).sort().map(qi => PB_QUESTIONS[qi].opts[selections[qi]].policy);
+      const output = document.getElementById('pb-output');
+      const linesEl = document.getElementById('pb-policy-lines');
+      if (lines.length === 0) { output.classList.remove('show'); return; }
+      output.classList.add('show');
+      linesEl.innerHTML = lines.map(l => `<div class="pb-policy-line"><span class="pb-policy-dot">→</span><span>${l}</span></div>`).join('');
+    }
+
+    renderPB();
+  </script>
+
+</body>
+</html>

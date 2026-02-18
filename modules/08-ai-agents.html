@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 08: AI Agents &amp; Agentic Workflows — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ReAct loop animation */
+    .react-node {
+      border-radius: 50%;
+      width: 100px; height: 100px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      border: 2px solid #2a2a2a;
+      background: #141414;
+      color: #525252;
+      text-align: center;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .react-node.active {
+      border-color: #a3e635;
+      background: rgba(163,230,53,0.08);
+      color: #a3e635;
+      box-shadow: 0 0 20px rgba(163,230,53,0.15);
+    }
+    .react-node .node-icon { font-size: 1.5rem; }
+    .react-arrow {
+      color: #2a2a2a;
+      font-size: 1.25rem;
+      transition: color 0.4s;
+      flex-shrink: 0;
+    }
+    .react-arrow.active { color: #a3e635; }
+    .thought-bubble {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      color: #737373;
+      font-style: italic;
+      line-height: 1.6;
+      margin-top: 1rem;
+      min-height: 60px;
+      transition: all 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 08 · Intermediate–Advanced · 25 min</p>
+      <h1 class="module-title">AI Agents &amp; Agentic Workflows</h1>
+      <p class="module-intro">What separates an agent from a chatbot, how the ReAct loop works, where multi-agent systems are being used today, and — critically — where they still fail.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A practical explainer on what AI agents actually are — good at cutting through the hype with real examples.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 08 — AI Agents
+           Replace VIDEO_ID with YouTube ID -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "AI agents explained 2025" · "agentic AI workflows" · "ReAct pattern LLM"</div>
+        </div>
+        <!-- <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="AI Agents Explained" allowfullscreen></iframe> -->
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <article class="prose">
+
+      <h2 id="s1">Agent vs. Chatbot</h2>
+      <p>The word "agent" is overloaded in AI discourse. Every product seems to use it. Here's a useful working definition:</p>
+
+      <div class="infographic-wrap" style="margin:1.5rem 0;">
+        <div style="padding:1.5rem;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+              <div style="font-size:0.7rem; font-weight:700; color:#737373; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.75rem; padding-bottom:0.5rem; border-bottom:1px solid #2a2a2a;">Chatbot</div>
+              <ul style="font-size:0.85rem; color:#a3a3a3; line-height:1.8; padding-left:1.1rem; margin:0;">
+                <li>Single turn or short conversation</li>
+                <li>Responds to what you ask</li>
+                <li>No tools or external actions</li>
+                <li>Forgets after session ends</li>
+                <li>You drive the interaction</li>
+              </ul>
+            </div>
+            <div>
+              <div style="font-size:0.7rem; font-weight:700; color:#a3e635; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.75rem; padding-bottom:0.5rem; border-bottom:1px solid #a3e63533;">Agent</div>
+              <ul style="font-size:0.85rem; color:#a3a3a3; line-height:1.8; padding-left:1.1rem; margin:0;">
+                <li>Multi-step task execution</li>
+                <li>Plans how to achieve a goal</li>
+                <li>Uses tools to take real actions</li>
+                <li>Maintains state across steps</li>
+                <li>Operates autonomously between checkpoints</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="infographic-caption">The key difference: autonomy and the ability to act, not just respond</div>
+      </div>
+
+      <p>An agent receives a goal — "research three competitors and produce a SWOT analysis" — and then <em>plans and executes the steps itself</em>: searching the web, reading pages, taking notes, synthesizing, and writing the final output. You're not guiding each step. You set the task and review the result.</p>
+
+      <h2 id="s2">The ReAct Loop</h2>
+      <p>Most agentic systems are built on a pattern called <strong>ReAct</strong> (Reason + Act). The model cycles through three phases until the task is complete:</p>
+
+      <!-- ReAct Interactive -->
+      <div class="interactive-wrap">
+        <div class="interactive-header">
+          <span style="font-size:1rem;">🔄</span>
+          <span class="interactive-title">Interactive — ReAct Loop</span>
+        </div>
+        <div class="interactive-body">
+          <p style="font-size:0.85rem; color:#737373; margin-bottom:1.25rem;">Click each phase to see what the agent is actually doing. Task: <em>"Find the CEO of Anthropic and summarize their background."</em></p>
+
+          <div style="display:flex; align-items:center; justify-content:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <div class="react-node active" id="node-reason" onclick="setStep(0)">
+              <div class="node-icon">🧠</div>
+              Reason
+            </div>
+            <div class="react-arrow" id="arr-ra">→</div>
+            <div class="react-node" id="node-act" onclick="setStep(1)">
+              <div class="node-icon">⚡</div>
+              Act
+            </div>
+            <div class="react-arrow" id="arr-ao">→</div>
+            <div class="react-node" id="node-observe" onclick="setStep(2)">
+              <div class="node-icon">👁️</div>
+              Observe
+            </div>
+            <div class="react-arrow" id="arr-or">↻</div>
+          </div>
+
+          <div class="thought-bubble" id="react-bubble">
+            <strong style="color:#a3e635; font-style:normal;">Reason:</strong> "I need to find who the CEO of Anthropic is. I don't know if my training data is current — I should search the web to confirm."
+          </div>
+          <div style="margin-top:0.5rem; font-size:0.75rem; color:#525252;" id="react-step-label">Step 1 of 3 — click Act to continue</div>
+        </div>
+      </div>
+
+      <p>The loop runs until the model decides the task is complete — or hits a stop condition. A real task might cycle through ReAct 10, 20, or 50 times, calling different tools at each step.</p>
+
+      <h2 id="s3">Real Agentic Systems in 2026</h2>
+      <p>Agents aren't theoretical. Here are categories where they're being used in production:</p>
+
+      <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+            <span style="font-size:1.1rem;">💻</span>
+            <span style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">Coding agents</span>
+          </div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;">Claude Code, Devin, GitHub Copilot Workspace. Given a task like "fix this bug" or "add a dark mode toggle," the agent reads the codebase, writes changes, runs tests, reads the output, and iterates until tests pass. Operates for minutes or hours without handholding.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+            <span style="font-size:1.1rem;">🔍</span>
+            <span style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">Research agents</span>
+          </div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;">Given a research question, the agent searches the web, reads sources, identifies gaps, searches again, synthesizes findings, and produces a structured report with citations. Perplexity Pro's "Deep Research" mode is an accessible version of this.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+            <span style="font-size:1.1rem;">📊</span>
+            <span style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">Data pipeline agents</span>
+          </div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;">Connected to databases and APIs, these agents pull data, perform analysis, generate reports, and take actions based on findings — all triggered by schedule or event. Replacing entire categories of data analyst work for routine reporting tasks.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+            <span style="font-size:1.1rem;">🛒</span>
+            <span style="font-weight:600; color:#f5f5f5; font-size:0.9rem;">Customer support agents</span>
+          </div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;">Not just chat — agents that can look up orders, issue refunds, update account details, and escalate to humans when confidence is low. Companies like Intercom, Zendesk, and Salesforce have built this into their platforms.</div>
+        </div>
+
+      </div>
+
+      <h2 id="s4">Multi-Agent Systems</h2>
+      <p>As tasks grow more complex, single-agent systems hit limits. The answer: multiple specialized agents that coordinate with each other.</p>
+
+      <!-- Multi-agent diagram -->
+      <div class="infographic-wrap" style="margin:1.75rem 0;">
+        <div style="padding:1.75rem;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; text-align:center; margin-bottom:1.5rem;">Multi-agent example: Software development pipeline</div>
+
+          <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:center;">
+
+            <div style="background:#1c1c1c; border:1px solid #a3e635; border-radius:8px; padding:0.6rem 1.5rem; font-size:0.82rem; color:#a3e635; font-weight:600;">🎯 Orchestrator Agent</div>
+            <div style="color:#2a2a2a; font-size:1rem;">↓ dispatches subtasks ↓</div>
+
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; width:100%;">
+              <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.75rem; text-align:center; font-size:0.8rem; color:#d4d4d4;">
+                🔍 <strong>Research Agent</strong><br>
+                <span style="font-size:0.72rem; color:#525252;">Gathers requirements, searches docs</span>
+              </div>
+              <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.75rem; text-align:center; font-size:0.8rem; color:#d4d4d4;">
+                💻 <strong>Coding Agent</strong><br>
+                <span style="font-size:0.72rem; color:#525252;">Writes implementation code</span>
+              </div>
+              <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.75rem; text-align:center; font-size:0.8rem; color:#d4d4d4;">
+                🧪 <strong>QA Agent</strong><br>
+                <span style="font-size:0.72rem; color:#525252;">Writes tests, checks edge cases</span>
+              </div>
+            </div>
+
+            <div style="color:#2a2a2a; font-size:1rem;">↓ results returned ↓</div>
+            <div style="background:#141414; border:1px solid #2a2a2a; border-radius:8px; padding:0.6rem 1.5rem; font-size:0.82rem; color:#737373;">📋 Final output reviewed by human</div>
+          </div>
+        </div>
+        <div class="infographic-caption">Orchestrator breaks the task down; specialist agents work in parallel; results are merged</div>
+      </div>
+
+      <p>Frameworks like <strong>LangChain</strong>, <strong>CrewAI</strong>, <strong>AutoGen</strong>, and Anthropic's own agent capabilities make it possible to build these without low-level orchestration code. But with more agents comes more complexity — and more failure modes.</p>
+
+      <h2 id="s5">Where Agents Still Fail</h2>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">Agents are powerful but not magic</div>
+          <div class="callout-text">The failure modes are real and they're not going away soon. Understanding them is as important as understanding the capabilities.</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.5rem 0;">
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Error propagation</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">A wrong assumption at step 3 compounds through steps 4–20. Unlike a single LLM response you can quickly evaluate, a 20-step agent run can fail subtly in ways that are hard to audit.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Getting stuck in loops</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Agents can get confused when a tool returns unexpected results, trying the same failing approach repeatedly instead of backtracking. Good agent design includes loop detection and graceful escalation.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Trust and irreversibility</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Agents with access to email, files, or APIs can take irreversible actions — send an email to the wrong person, delete a file, post publicly. Always add human-in-the-loop checkpoints for consequential actions.</div>
+        </div>
+
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; border-left:4px solid #f87171;">
+          <div style="font-weight:600; color:#f87171; font-size:0.875rem; margin-bottom:0.3rem;">Reliability in multi-agent systems</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">If one agent in a pipeline fails, the whole workflow may stall or produce garbage. Orchestration systems need explicit error handling, retry logic, and fallback paths — same as any distributed system.</div>
+        </div>
+
+      </div>
+
+      <div class="pull-quote">
+        <p>"The best agentic systems in production today are narrow in scope, carefully constrained, and have humans in the loop for anything consequential."</p>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Key Takeaways from Module 08</div>
+          <div class="callout-text">
+            <strong>1.</strong> Agents differ from chatbots by having autonomy, tools, and multi-step planning.<br>
+            <strong>2.</strong> ReAct (Reason → Act → Observe) is the core loop powering most agent systems.<br>
+            <strong>3.</strong> Real production agents exist for coding, research, data, and customer support.<br>
+            <strong>4.</strong> Multi-agent systems use specialist agents coordinated by an orchestrator.<br>
+            <strong>5.</strong> Current failure modes are real — design in human checkpoints for anything consequential.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">Agent vs. chatbot</a>
+          <a href="#s2">The ReAct loop</a>
+          <a href="#s3">Real systems today</a>
+          <a href="#s4">Multi-agent systems</a>
+          <a href="#s5">Where agents fail</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~25 min read<br>
+          🟡&nbsp; Intermediate–Advanced<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-label">Up Next</div>
+        <a href="09-creative-ai.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 09: Creative AI →
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="07-mcp-and-tools.html" class="fnav-prev">← Module 07: MCPs &amp; Tools</a>
+      <a href="09-creative-ai.html" class="fnav-next">Module 09: Creative AI →</a>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const a = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── ReAct Loop Interactive ──
+    const steps = [
+      {
+        nodes: [true, false, false],
+        arrows: [false, false, false],
+        bubble: '<strong style="color:#a3e635;font-style:normal;">🧠 Reason:</strong> "I need to find who the CEO of Anthropic is. My training data might be stale. I should search the web to get current information."',
+        label: 'Step 1 of 3 — click Act to continue'
+      },
+      {
+        nodes: [false, true, false],
+        arrows: [true, false, false],
+        bubble: '<strong style="color:#a3e635;font-style:normal;">⚡ Act:</strong> Calls <code style="background:#1c1c1c;padding:0.1em 0.4em;border-radius:3px;color:#a3e635;">web_search("Anthropic CEO 2026")</code>',
+        label: 'Step 2 of 3 — click Observe to continue'
+      },
+      {
+        nodes: [false, false, true],
+        arrows: [false, true, false],
+        bubble: '<strong style="color:#a3e635;font-style:normal;">👁️ Observe:</strong> Search returned: "Dario Amodei is the CEO and co-founder of Anthropic, previously VP of Research at OpenAI. His sister Daniela Amodei is President." → Reason: "I have enough to answer. Task complete."',
+        label: 'Step 3 of 3 — loop completes or starts again'
+      }
+    ];
+
+    let currentStep = 0;
+
+    function setStep(i) {
+      currentStep = i;
+      const s = steps[i];
+      ['node-reason','node-act','node-observe'].forEach((id, j) => {
+        document.getElementById(id).classList.toggle('active', s.nodes[j]);
+      });
+      ['arr-ra','arr-ao','arr-or'].forEach((id, j) => {
+        document.getElementById(id).classList.toggle('active', s.arrows[j]);
+      });
+      document.getElementById('react-bubble').innerHTML = s.bubble;
+      document.getElementById('react-step-label').textContent = s.label;
+    }
+
+    // Auto-cycle
+    setInterval(() => {
+      currentStep = (currentStep + 1) % 3;
+      setStep(currentStep);
+    }, 3000);
+  </script>
+</body>
+</html>

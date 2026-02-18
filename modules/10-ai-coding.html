@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 10: AI-Assisted Coding — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Tool comparison cards */
+    .tool-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 0;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      transition: border-color 0.2s;
+    }
+    .tool-row:hover { border-color: #3a3a3a; }
+    .tool-row-label {
+      background: #141414;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.3rem;
+      border-right: 1px solid #2a2a2a;
+    }
+    .tool-row-label .trl-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f5f5f5;
+    }
+    .tool-row-label .trl-type {
+      font-size: 0.68rem;
+      color: #525252;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .tool-row-body {
+      background: #0d0d0d;
+      padding: 1rem 1.25rem;
+      font-size: 0.85rem;
+      color: #a3a3a3;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .tool-row-body .trl-strong {
+      color: #d4d4d4;
+      font-weight: 600;
+    }
+
+    /* Before/after prompt comparison */
+    .prompt-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .prompt-box {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .prompt-box-header {
+      padding: 0.5rem 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .prompt-box-header.bad  { background: rgba(248,113,113,0.08); color: #f87171; }
+    .prompt-box-header.good { background: rgba(163,230,53,0.08);  color: #a3e635; }
+    .prompt-box-body {
+      padding: 0.875rem 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: #d4d4d4;
+      line-height: 1.65;
+    }
+    .prompt-box-body .ph { color: #525252; }
+
+    /* Workflow steps */
+    .workflow-steps {
+      counter-reset: step-counter;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+    .workflow-steps::before {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 40px;
+      bottom: 40px;
+      width: 2px;
+      background: linear-gradient(180deg, #a3e635, #2a2a2a);
+    }
+    .workflow-step {
+      display: flex;
+      gap: 1.25rem;
+      align-items: flex-start;
+      padding: 1rem 0;
+    }
+    .step-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #141414;
+      border: 2px solid #a3e635;
+      color: #a3e635;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .step-content { padding-top: 0.5rem; }
+    .step-content h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f5f5f5;
+      margin: 0 0 0.3rem;
+    }
+    .step-content p {
+      font-size: 0.85rem;
+      color: #a3a3a3;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Review checklist interactive */
+    .review-checklist {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .review-checklist h3 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #a3e635;
+      margin: 0 0 1rem;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.875rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid #1a1a1a;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item.checked { opacity: 0.45; }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #3a3a3a;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .check-item.checked .check-box {
+      background: #a3e635;
+      border-color: #a3e635;
+    }
+    .check-box svg { display: none; }
+    .check-item.checked .check-box svg { display: block; }
+    .check-label {
+      font-size: 0.85rem;
+      color: #d4d4d4;
+      line-height: 1.5;
+    }
+    .check-sub {
+      font-size: 0.76rem;
+      color: #525252;
+      margin-top: 0.2rem;
+    }
+    .check-item.checked .check-label,
+    .check-item.checked .check-sub { text-decoration: line-through; }
+    .checklist-progress {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .checklist-bar-wrap {
+      flex: 1;
+      background: #1a1a1a;
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .checklist-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: #a3e635;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .checklist-label {
+      font-size: 0.72rem;
+      color: #525252;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .prompt-compare { grid-template-columns: 1fr; }
+      .tool-row { grid-template-columns: 1fr; }
+      .tool-row-label { border-right: none; border-bottom: 1px solid #2a2a2a; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 10 · Intermediate · 25 min</p>
+      <h1 class="module-title">AI-Assisted Coding<br><span style="color:#a3e635;">Vibe Coding</span></h1>
+      <p class="module-intro">How to actually work with AI on code — not just autocomplete, but a full intent-driven workflow. What changes, what you still have to own, and how to prompt for code that doesn't embarrass you.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO PLACEHOLDER -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:860px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1.5rem;">
+        🎬 <strong>Watch First (Optional)</strong> — A real vibe coding session: building a working app from scratch with AI, no memorized syntax required.
+      </div>
+      <!-- VIDEO: Module 10 — AI Coding / Vibe Coding Workflow -->
+      <!-- Lite embed: add video ID when ready -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Replace VIDEO_ID in the HTML to activate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+    <main class="prose">
+
+      <!-- INTRO -->
+      <h2 id="what-is-vibe-coding">What "Vibe Coding" Actually Means</h2>
+      <p>
+        The term "vibe coding" was coined by Andrej Karpathy in early 2025 to describe a new mode of programming: instead of writing code line-by-line from memory, you describe what you want in plain language, let the AI generate the implementation, then read, test, and refine the output.
+      </p>
+      <p>
+        The name is deliberately informal — and deliberately provocative. It implies that you can build working software by describing a vibe rather than knowing the syntax. That's partly true. But the best vibe coders aren't the ones who know the least. They're the ones who know enough to:
+      </p>
+      <ul>
+        <li>Describe what they want precisely</li>
+        <li>Recognize when the AI's output is wrong or risky</li>
+        <li>Ask good follow-up questions</li>
+        <li>Know when to stop trusting the AI and look something up</li>
+      </ul>
+
+      <div class="callout callout-tip">
+        💡 <strong>The mental model shift:</strong> You're not writing code anymore — you're <em>reviewing and directing</em> code. The AI is a very fast, very confident junior developer who needs your oversight. It will write plausible-looking code that has subtle bugs, uses deprecated APIs, or misunderstands your intent. Your job is to catch that.
+      </div>
+
+      <h2 id="the-shift">What Changes, What Doesn't</h2>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1.25rem;">
+          <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:#a3e635; margin-bottom:0.75rem;">What AI handles well now</div>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.85rem; color:#a3a3a3; line-height:1.9;">
+            <li>Boilerplate and repetitive code</li>
+            <li>Common patterns (CRUD, auth flows, API calls)</li>
+            <li>Translating between languages</li>
+            <li>Writing tests for existing code</li>
+            <li>Explaining what code does</li>
+            <li>Renaming, refactoring, reformatting</li>
+            <li>First drafts of new features</li>
+          </ul>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #f87171; border-radius:8px; padding:1.25rem;">
+          <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:#f87171; margin-bottom:0.75rem;">What you still have to own</div>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.85rem; color:#a3a3a3; line-height:1.9;">
+            <li>Architecture decisions</li>
+            <li>Security review (AI misses auth bugs)</li>
+            <li>Business logic correctness</li>
+            <li>Edge cases and error handling</li>
+            <li>Performance at scale</li>
+            <li>Understanding what you're shipping</li>
+            <li>The final "does this actually work" test</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- THE TOOLS -->
+      <h2 id="tools">The Tools in 2026</h2>
+      <p>
+        The AI coding tool landscape has split into two camps: tools that sit <em>inside</em> your editor and wait for you to ask, and tools that <em>operate</em> your environment autonomously. Both are useful — for different moments.
+      </p>
+
+      <div class="tool-row">
+        <div class="tool-row-label">
+          <div class="trl-name">Cursor</div>
+          <div class="trl-type">IDE Fork</div>
+        </div>
+        <div class="tool-row-body">
+          <div class="trl-strong">VS Code fork with AI deeply integrated across the entire editor.</div>
+          Cursor can read your whole project, edit across multiple files simultaneously, and run in "Composer" mode for larger changes. The gold standard for most AI-assisted coding workflows in 2026. Uses Claude or GPT under the hood.
+        </div>
+      </div>
+
+      <div class="tool-row">
+        <div class="tool-row-label">
+          <div class="trl-name">Windsurf</div>
+          <div class="trl-type">IDE Fork</div>
+        </div>
+        <div class="tool-row-body">
+          <div class="trl-strong">Codeium's VS Code fork with strong agentic "Cascade" mode.</div>
+          Similar to Cursor but with a generous free tier. Cascade can plan multi-file changes, run commands, and iterate automatically. Good alternative if you want Cursor-like features without the cost.
+        </div>
+      </div>
+
+      <div class="tool-row">
+        <div class="tool-row-label">
+          <div class="trl-name">GitHub Copilot</div>
+          <div class="trl-type">Extension</div>
+        </div>
+        <div class="tool-row-body">
+          <div class="trl-strong">The original AI coding tool — now much more than autocomplete.</div>
+          Available in VS Code, JetBrains, and more. Copilot Workspace handles full feature requests across repos. The safest choice for enterprise teams with existing GitHub workflows. Backed by Microsoft/OpenAI.
+        </div>
+      </div>
+
+      <div class="tool-row">
+        <div class="tool-row-label">
+          <div class="trl-name">Claude Code</div>
+          <div class="trl-type">Terminal Agent</div>
+        </div>
+        <div class="tool-row-body">
+          <div class="trl-strong">No IDE — Claude operates your terminal and file system directly.</div>
+          You describe what you want in plain language; Claude reads files, writes code, runs commands, and iterates without you touching the keyboard. Best for larger, multi-step tasks. This is the agentic future of coding — and what this very site was built with.
+        </div>
+      </div>
+
+      <div class="tool-row">
+        <div class="tool-row-label">
+          <div class="trl-name">Replit</div>
+          <div class="trl-type">Browser IDE</div>
+        </div>
+        <div class="tool-row-body">
+          <div class="trl-strong">Code, run, and deploy entirely in the browser — no local setup.</div>
+          Replit's AI (powered by Claude) can scaffold entire projects from a description. Best for beginners, rapid prototyping, and sharing runnable code without DevOps overhead.
+        </div>
+      </div>
+
+      <div class="tool-row">
+        <div class="tool-row-label">
+          <div class="trl-name">Bolt / v0</div>
+          <div class="trl-type">Web App Gen</div>
+        </div>
+        <div class="tool-row-body">
+          <div class="trl-strong">Describe a UI or app → get working React/Next.js code instantly.</div>
+          Bolt.new (StackBlitz) and v0.dev (Vercel) let you generate and iterate on full UI components from text prompts. Best for front-end prototypes you want to show immediately.
+        </div>
+      </div>
+
+      <div class="callout callout-tip">
+        💡 <strong>Which one to start with?</strong> If you have some coding experience: <strong>Cursor</strong>. If you want zero setup and instant results: <strong>Replit</strong>. If you want to build UIs fast: <strong>Bolt or v0</strong>. If you're tackling a large existing codebase: <strong>Claude Code</strong>.
+      </div>
+
+      <!-- PROMPTING FOR CODE -->
+      <h2 id="prompting-for-code">How to Prompt for Code Effectively</h2>
+      <p>
+        Prompting for code follows the same principles as prompt engineering (Module 04) but with a few code-specific rules that make a big difference in output quality.
+      </p>
+
+      <h3 id="be-specific">Be Specific About Inputs, Outputs, and Constraints</h3>
+      <p>
+        Vague prompts produce vague code. The model doesn't know your stack, your style guide, or your constraints unless you tell it. The more specific you are about what goes in and what comes out, the less you'll spend iterating.
+      </p>
+
+      <div class="prompt-compare">
+        <div class="prompt-box">
+          <div class="prompt-box-header bad">❌ Vague prompt</div>
+          <div class="prompt-box-body">Write a function to handle user login.</div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-box-header good">✅ Specific prompt</div>
+          <div class="prompt-box-body">Write a TypeScript async function <code style="color:#a3e635;">loginUser</code> that takes <code style="color:#a3e635;">{ email: string, password: string }</code> and returns <code style="color:#a3e635;">Promise&lt;{ token: string } | null&gt;</code>. Use bcrypt to compare the password against the hash stored in a Prisma <code style="color:#a3e635;">User</code> table. Return null if the user doesn't exist or the password doesn't match. Throw an error only for unexpected DB failures.</div>
+        </div>
+      </div>
+
+      <div class="prompt-compare">
+        <div class="prompt-box">
+          <div class="prompt-box-header bad">❌ No context</div>
+          <div class="prompt-box-body">Fix the bug in this code.</div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-box-header good">✅ With context</div>
+          <div class="prompt-box-body">This function is supposed to paginate results from a Postgres database. When <code style="color:#a3e635;">page=1</code>, it returns results 0-9, but page=2 also returns results 0-9 instead of 10-19. The bug is in the offset calculation. Here's the function: [paste code]</div>
+        </div>
+      </div>
+
+      <h3 id="one-thing">Ask for One Thing at a Time</h3>
+      <p>
+        "Build me a full authentication system with email verification, password reset, session management, and rate limiting" will produce a sprawling, hard-to-review wall of code. Ask for one piece, review it, then ask for the next. Smaller scope = easier review = fewer bugs that slip through.
+      </p>
+
+      <h3 id="show-your-stack">Show Your Stack</h3>
+      <p>
+        Paste your <code>package.json</code>, your existing imports, or a few lines of nearby code. The model will match your conventions, use your already-installed libraries, and avoid suggesting alternatives you don't need.
+      </p>
+
+      <div class="callout callout-check">
+        📋 <strong>The five-second prompt check:</strong> Before you hit send, ask:
+        <ul style="margin:0.5rem 0 0; padding-left:1.2rem; font-size:0.9rem; line-height:1.9;">
+          <li>Did I specify the language and framework?</li>
+          <li>Did I describe the input and expected output?</li>
+          <li>Did I mention any constraints (no new libraries, TypeScript strict mode, etc.)?</li>
+          <li>Is this one thing, or should I break it into steps?</li>
+        </ul>
+      </div>
+
+      <!-- REVIEWING AI CODE -->
+      <h2 id="reviewing-code">Reviewing AI-Generated Code</h2>
+      <p>
+        This is the skill that separates effective vibe coders from people who ship bugs. AI code looks confident. It's often well-formatted, well-commented, and plausible. That's what makes it dangerous — it's easy to skim and approve without actually checking.
+      </p>
+
+      <div class="callout callout-warn">
+        ⚠️ <strong>The "looks right" trap.</strong> AI models are optimized to produce text that <em>reads</em> like correct code, not code that <em>is</em> correct. The model has no runtime, no tests, and no consequences for being wrong. You do.
+      </div>
+
+      <!-- Interactive review checklist -->
+      <div class="interactive-wrap">
+        <div class="interactive-label">📋 Interactive — AI Code Review Checklist</div>
+        <p style="font-size:0.85rem; color:#737373; margin:0.5rem 0 1rem;">Click each item as you review AI-generated code. Use this before merging or shipping anything AI wrote.</p>
+        <div class="review-checklist" id="checklist">
+          <h3>Code Review Checklist</h3>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Does it actually do what I asked?</div>
+              <div class="check-sub">Read the logic carefully — don't just check that it compiles. Trace through a real example in your head.</div>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Are inputs validated and sanitized?</div>
+              <div class="check-sub">AI often forgets to validate user input. Check for missing null checks, type coercions, and SQL/command injection surfaces.</div>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Are errors handled properly?</div>
+              <div class="check-sub">Unhandled promises, silent catch blocks, and missing error states are common AI oversights.</div>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Are the libraries current and actually installed?</div>
+              <div class="check-sub">AI sometimes imports packages you don't have, uses deprecated APIs, or makes up method names that sound plausible.</div>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Is sensitive data handled safely?</div>
+              <div class="check-sub">Secrets in logs, tokens in URLs, passwords in plain text — check any code that touches auth, payments, or PII.</div>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Does it match your existing code style?</div>
+              <div class="check-sub">Inconsistent naming, formatting, or patterns add technical debt. Ask the AI to match your style if it didn't.</div>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <div class="check-label">Did I test it with real data?</div>
+              <div class="check-sub">Run it. Don't ship AI code you haven't seen execute at least once with inputs that resemble production.</div>
+            </div>
+          </div>
+          <div class="checklist-progress">
+            <div class="checklist-bar-wrap"><div class="checklist-bar" id="checklist-bar"></div></div>
+            <div class="checklist-label" id="checklist-label">0 / 7 reviewed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEBUGGING -->
+      <h2 id="debugging">Using AI for Debugging and Refactoring</h2>
+      <p>
+        Some of the highest-value AI coding workflows aren't about writing new code — they're about understanding and improving existing code.
+      </p>
+
+      <div style="display:grid; gap:0.75rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Explaining unfamiliar code</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Paste any function or file and ask "Explain what this does, line by line. Flag anything that looks risky." AI is exceptional at this — better than most senior devs at quickly orienting to foreign code.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Debugging with error messages</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">Paste the error message, the stack trace, and the relevant code together. Ask "What's causing this error and how do I fix it?" This is faster than Stack Overflow for most common errors — and the model can read your actual code, not a simplified example.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Refactoring for readability</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">"Refactor this function to be more readable. Don't change the behavior — just improve naming, reduce nesting, and add comments." AI is reliably good at this mechanical improvement task.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Generating tests</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">"Write unit tests for this function. Cover the happy path, empty inputs, and edge cases like null and negative numbers." Paste your test framework (Jest, Vitest, pytest) and let the model match your existing test style.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem;">
+          <div style="font-weight:700; color:#a3e635; font-size:0.85rem; margin-bottom:0.4rem;">Writing documentation</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;">"Add JSDoc comments to each exported function. Include parameter types, return value, and a one-line description." One of the most tedious coding tasks — and one where AI quality is consistently high.</div>
+        </div>
+      </div>
+
+      <!-- SAMPLE WORKFLOW -->
+      <h2 id="workflow">A Sample Workflow: Starting from Scratch</h2>
+      <p>
+        Here's a concrete workflow for starting a new feature with AI assistance — from blank file to working, reviewed code.
+      </p>
+
+      <div class="workflow-steps">
+        <div class="workflow-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Write a plain-English spec first</h4>
+            <p>Before touching the AI, write 3–5 sentences describing what you're building, what it takes as input, what it returns, and what can go wrong. This forces clarity before you start — and becomes your first prompt.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Generate a skeleton, not the full implementation</h4>
+            <p>Ask for the function signature, types, and structure with stub bodies first. Review that the shape is right before filling in logic. This catches architectural misunderstandings early.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Fill in one piece at a time</h4>
+            <p>Ask for the happy path first, then error handling, then edge cases. Each step is small enough to review carefully without cognitive overload.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Ask for tests immediately</h4>
+            <p>"Now write tests for this function. Include at least three edge cases." Run them. If they fail, paste the error back and ask for a fix. This feedback loop is fast and catches most bugs before you even think about integration.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Do a security and logic pass yourself</h4>
+            <p>Even after tests pass, read the code once with fresh eyes and use the review checklist above. Tests tell you the code works for the inputs you thought of — they don't tell you it's secure or correct for every possible input.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <h4>Commit with a description of what you reviewed</h4>
+            <p>Get in the habit of writing commit messages that acknowledge AI involvement: "Add login function — AI-generated, reviewed security and error handling." This creates accountability and helps future-you understand what was checked.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHEN TO TRUST / WHEN TO DOUBT -->
+      <h2 id="trust">When to Trust It, When to Be Skeptical</h2>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1.25rem;">
+          <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:#a3e635; margin-bottom:0.75rem;">High confidence zones</div>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.85rem; color:#a3a3a3; line-height:1.9;">
+            <li>Standard algorithms (sorting, searching)</li>
+            <li>Regex patterns for common formats</li>
+            <li>CSS and layout (easy to visually verify)</li>
+            <li>Data transformation (map, filter, reduce)</li>
+            <li>Documentation and comments</li>
+            <li>Converting between data formats (JSON↔CSV)</li>
+          </ul>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #f87171; border-radius:8px; padding:1.25rem;">
+          <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:#f87171; margin-bottom:0.75rem;">Skepticism zones</div>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.85rem; color:#a3a3a3; line-height:1.9;">
+            <li>Authentication and authorization</li>
+            <li>Cryptography (never use AI-generated crypto)</li>
+            <li>Payments and financial logic</li>
+            <li>Database migrations (data loss risk)</li>
+            <li>Rate limiting and abuse prevention</li>
+            <li>Code using APIs released after training cutoff</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pull-quote">
+        "The best vibe coders aren't the ones who know the least — they're the ones who know enough to catch mistakes and ask better questions."
+      </div>
+
+      <h2 id="takeaways">Key Takeaways</h2>
+
+      <div style="display:grid; gap:0.75rem; margin:1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">01</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">The shift is reviewer, not author.</strong> Your job changes from writing code to directing and reviewing it. Both require understanding the code — just at different speeds.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">02</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">Specificity is leverage.</strong> A better prompt saves more time than any shortcut. Describe inputs, outputs, constraints, and your stack — every time.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">03</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">Always review, always test.</strong> "Looks right" is not a test. Run the code, check the checklist, particularly for any code touching security or money.</div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-left:3px solid #a3e635; border-radius:8px; padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.25rem; flex-shrink:0;">04</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.6;"><strong style="color:#f5f5f5;">Debugging and refactoring are underrated.</strong> AI is often more valuable for understanding and improving existing code than writing new code from scratch.</div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <p class="sidebar-label">In This Module</p>
+      <nav>
+        <ul class="sidebar-list" id="sidebar-toc">
+          <li><a href="#what-is-vibe-coding" class="sidebar-link">What is Vibe Coding?</a></li>
+          <li><a href="#the-shift" class="sidebar-link">What Changes</a></li>
+          <li><a href="#tools" class="sidebar-link">The Tools in 2026</a></li>
+          <li><a href="#prompting-for-code" class="sidebar-link">Prompting for Code</a></li>
+          <li><a href="#be-specific" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Be Specific</a></li>
+          <li><a href="#show-your-stack" class="sidebar-link" style="padding-left:1.5rem; font-size:0.8rem;">Show Your Stack</a></li>
+          <li><a href="#reviewing-code" class="sidebar-link">Reviewing AI Code</a></li>
+          <li><a href="#debugging" class="sidebar-link">Debugging & Refactoring</a></li>
+          <li><a href="#workflow" class="sidebar-link">Sample Workflow</a></li>
+          <li><a href="#trust" class="sidebar-link">When to Trust It</a></li>
+          <li><a href="#takeaways" class="sidebar-link">✅ Key Takeaways</a></li>
+        </ul>
+      </nav>
+      <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid #2a2a2a;">
+        <p class="sidebar-label">Tools</p>
+        <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.4rem;">
+          <li><a href="https://cursor.com" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Cursor</a></li>
+          <li><a href="https://codeium.com/windsurf" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Windsurf</a></li>
+          <li><a href="https://github.com/features/copilot" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ GitHub Copilot</a></li>
+          <li><a href="https://claude.ai/code" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Claude Code</a></li>
+          <li><a href="https://replit.com" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Replit</a></li>
+          <li><a href="https://bolt.new" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ Bolt.new</a></li>
+          <li><a href="https://v0.dev" target="_blank" style="font-size:0.78rem; color:#737373; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#737373'">↗ v0 by Vercel</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <a href="09-creative-ai.html" class="footer-nav-link footer-nav-prev">
+      <span class="footer-nav-label">← Previous</span>
+      <span class="footer-nav-title">Module 09: Creative AI</span>
+    </a>
+    <a href="10b-coding-toolbox.html" class="footer-nav-link footer-nav-next">
+      <span class="footer-nav-label">Next →</span>
+      <span class="footer-nav-title">Module 10b: The Coding Toolbox</span>
+    </a>
+  </div>
+
+  <script>
+    // ─── Progress Bar ───
+    const bar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+      bar.style.width = Math.min(pct, 100) + '%';
+    });
+
+    // ─── Sidebar TOC ───
+    const sections = document.querySelectorAll('[id]');
+    const links    = document.querySelectorAll('.sidebar-link');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const a = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ─── Review Checklist ───
+    function toggleCheck(item) {
+      item.classList.toggle('checked');
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const items   = document.querySelectorAll('.check-item');
+      const checked = document.querySelectorAll('.check-item.checked').length;
+      const pct     = (checked / items.length) * 100;
+      document.getElementById('checklist-bar').style.width = pct + '%';
+      document.getElementById('checklist-label').textContent = `${checked} / ${items.length} reviewed`;
+    }
+    updateProgress();
+  </script>
+
+</body>
+</html>

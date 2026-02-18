@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 05: AI Providers: Who's Who — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .provider-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .provider-card:hover { background: #1c1c1c; border-color: #3a3a3a; }
+    .provider-logo {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      flex-shrink: 0;
+    }
+    .strength-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.2em 0.55em;
+      border-radius: 4px;
+      font-weight: 600;
+      margin: 0.15rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <div style="padding-top:56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 05 · Beginner · 20 min</p>
+      <h1 class="module-title">AI Providers: Who's Who</h1>
+      <p class="module-intro">Claude, ChatGPT, Gemini, Grok, Perplexity — who makes what, what each one is best at, and how to pick the right tool without paying for subscriptions you don't need.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div style="background:#0d0d0d; border-bottom:1px solid #2a2a2a; padding:2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <div class="callout callout-video" style="margin-bottom:1rem;">
+        <span class="callout-icon">🎬</span>
+        <div class="callout-body">
+          <div class="callout-title">Watch First (recommended)</div>
+          <div class="callout-text">A side-by-side comparison of the major AI models on real tasks — gives you intuition that reading alone can't.</div>
+        </div>
+      </div>
+      <!-- VIDEO: Module 05 — AI Providers Compared -->
+      <!-- Lite embed: click thumbnail to load iframe -->
+      <div class="video-wrap">
+        <div class="yt-lite" id="yt-05"
+          style="background-image:url('https://i.ytimg.com/vi/65Mz9QUFpXg/hqdefault.jpg');"
+          onclick="var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/65Mz9QUFpXg?autoplay=1';f.title='AI Model Comparison';f.allow='autoplay;fullscreen';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:none;';this.style.position='relative';this.innerHTML='';this.appendChild(f);">
+          <div class="yt-play">
+            <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+          <div class="yt-title">AI Model Comparison</div>
+        </div>
+      </div>
+      <a href="https://youtu.be/65Mz9QUFpXg" target="_blank" rel="noopener" class="yt-link-btn">
+        ▶ Watch on YouTube
+      </a>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <article class="prose">
+
+      <h2 id="s1">The Landscape in 2026</h2>
+      <p>The AI provider space has consolidated around a handful of major players — each with distinct strengths, pricing models, and strategic bets. Understanding the differences isn't just trivia: picking the right tool for a task makes a real difference in output quality and cost.</p>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">You don't need all of them</div>
+          <div class="callout-text">Most people get 90% of the value from one or two subscriptions. The goal of this module is to help you pick the right one(s) for how you actually work — and understand what you're missing if you're not using certain tools.</div>
+        </div>
+      </div>
+
+      <!-- PROVIDER CARDS -->
+      <h2 id="s2">The Major Players</h2>
+
+      <div style="display:flex; flex-direction:column; gap:1rem; margin:1.5rem 0;">
+
+        <!-- Anthropic / Claude -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(232,121,249,0.12); color:#e879f9;">🟣</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">Anthropic · Claude</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">claude.ai · API: api.anthropic.com</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">Claude.ai Pro</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#f5f5f5;">~$20/mo</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">Anthropic is a safety-focused AI company founded by former OpenAI researchers. Claude is their model family — widely regarded as the best for long-document analysis, nuanced writing, coding, and extended agentic tasks. Known for being unusually direct and for following complex instructions reliably. Claude Sonnet 4.6 launched February 17, 2026.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(163,230,53,0.1); color:#a3e635;">200K context (1M in beta)</span>
+            <span class="strength-tag" style="background:rgba(163,230,53,0.1); color:#a3e635;">Coding &amp; agents</span>
+            <span class="strength-tag" style="background:rgba(163,230,53,0.1); color:#a3e635;">Complex writing</span>
+            <span class="strength-tag" style="background:rgba(163,230,53,0.1); color:#a3e635;">Instruction-following</span>
+            <span class="strength-tag" style="background:rgba(163,230,53,0.1); color:#a3e635;">Claude Code CLI</span>
+          </div>
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #2a2a2a; font-size:0.8rem; color:#525252;">
+            Current lineup: Claude Opus 4.6 (most capable, complex reasoning) · Claude Sonnet 4.6 (fast + capable, daily driver) · Claude Haiku 4.5 (fastest/cheapest, high-volume)
+          </div>
+        </div>
+
+        <!-- OpenAI / ChatGPT -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(52,211,153,0.12); color:#34d399;">🟢</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">OpenAI · ChatGPT / GPT-5.2</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">chatgpt.com · API: platform.openai.com</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">ChatGPT Plus</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#f5f5f5;">~$20/mo</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">The company that started the current wave — ChatGPT remains the most widely used AI interface in the world. GPT-5.2 became the default model on February 13, 2026, replacing the now-retired GPT-4o. The strongest ecosystem: voice mode, <strong style="color:#d4d4d4;">gpt-image-1.5</strong> for image generation, <strong style="color:#d4d4d4;">Sora 2</strong> for video generation, Advanced Data Analysis, memory, and GPT Store for custom bots.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">Best ecosystem</span>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">Voice + image + video</span>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">Data analysis</span>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">Sora 2 video gen</span>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">o3 for hard reasoning</span>
+          </div>
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #2a2a2a; font-size:0.8rem; color:#525252;">
+            Current lineup: GPT-5.2 (flagship, 128K ctx) · GPT-5.2 Thinking (reasoning, 196K ctx) · o3 (deep reasoning, STEM) · GPT-5.3-Codex (agentic coding) · Note: GPT-4o retired Feb 13, 2026 · DALL-E 3 deprecated May 12, 2026
+          </div>
+        </div>
+
+        <!-- Google / Gemini -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(96,165,250,0.12); color:#60a5fa;">🔵</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">Google · Gemini</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">gemini.google.com · API: Google AI Studio / Vertex AI</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">Google One AI Premium</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#f5f5f5;">~$20/mo</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">Google's AI offering, deeply integrated with Google Workspace (Docs, Gmail, Sheets, Meet). Gemini 3 is the current flagship — launched late 2025 with 80%+ better reasoning, enhanced multimodal understanding, and a 1M token default context window for Pro. Gemini 2.0 Flash remains the fast, cheap option. Best choice if you live in Google's ecosystem.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(96,165,250,0.1); color:#60a5fa;">Google Workspace integration</span>
+            <span class="strength-tag" style="background:rgba(96,165,250,0.1); color:#60a5fa;">1M token context (Gemini 3 Pro)</span>
+            <span class="strength-tag" style="background:rgba(96,165,250,0.1); color:#60a5fa;">Real-time web access</span>
+            <span class="strength-tag" style="background:rgba(96,165,250,0.1); color:#60a5fa;">Multimodal</span>
+          </div>
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #2a2a2a; font-size:0.8rem; color:#525252;">
+            Current lineup: Gemini 3 Pro (flagship, 1M ctx) · Gemini 3 Flash (fast, 200K ctx) · Gemini 2.0 Flash (proven, 1M ctx, cost-effective) · Gemini 2.5 Pro (strong reasoning, API)
+          </div>
+        </div>
+
+        <!-- xAI / Grok -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(248,113,113,0.12); color:#f87171;">🔴</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">xAI · Grok</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">x.com/grok · grok.com</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">X Premium / SuperGrok</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#f5f5f5;">~$30/mo</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">Elon Musk's AI company. Grok 3 is their current flagship — competitive with top models and uniquely integrated with X (Twitter), giving it real-time access to the social web. Known for fewer content restrictions than competitors and a more direct, sometimes irreverent tone. Grok 3 also features a "Think" reasoning mode for step-by-step problem solving.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(248,113,113,0.1); color:#f87171;">X/Twitter integration</span>
+            <span class="strength-tag" style="background:rgba(248,113,113,0.1); color:#f87171;">Real-time social data</span>
+            <span class="strength-tag" style="background:rgba(248,113,113,0.1); color:#f87171;">Fewer restrictions</span>
+            <span class="strength-tag" style="background:rgba(248,113,113,0.1); color:#f87171;">Think (reasoning) mode</span>
+          </div>
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #2a2a2a; font-size:0.8rem; color:#525252;">
+            Current lineup: Grok 3 (flagship) · Grok 3 mini · Grok 3 Think (reasoning mode)
+          </div>
+        </div>
+
+        <!-- Meta / LLaMA -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(251,191,36,0.12); color:#fbbf24;">🟡</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">Meta · Llama</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">Free / Open-source · ollama.com / Hugging Face</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">Cost</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#a3e635;">Free</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">Meta releases their Llama models as open-source weights — meaning anyone can download and run them locally or via API. This is the foundation for a huge ecosystem of derivative models and local AI tools. Llama 3.3 (70B) is competitive with mid-tier cloud models for many tasks. No subscription — you just need hardware or a hosting provider.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(251,191,36,0.1); color:#fbbf24;">Open source</span>
+            <span class="strength-tag" style="background:rgba(251,191,36,0.1); color:#fbbf24;">Run locally (privacy)</span>
+            <span class="strength-tag" style="background:rgba(251,191,36,0.1); color:#fbbf24;">No cost</span>
+            <span class="strength-tag" style="background:rgba(251,191,36,0.1); color:#fbbf24;">Highly customizable</span>
+          </div>
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #2a2a2a; font-size:0.8rem; color:#525252;">
+            Models in 2026: Llama 3.3 70B · Llama 3.2 (multimodal) · Llama 3.2 1B/3B (on-device)
+          </div>
+        </div>
+
+        <!-- Perplexity -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(167,139,250,0.12); color:#a78bfa;">🟣</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">Perplexity</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">perplexity.ai</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">Perplexity Pro</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#f5f5f5;">~$20/mo</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">AI-native search, not a chat interface. Perplexity queries the web in real time, synthesizes the results into a cited answer, and lets you dig deeper. If your task is research — understanding a topic, comparing options, checking recent news — Perplexity often beats ChatGPT or Claude because it's always current and shows its sources.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(167,139,250,0.1); color:#a78bfa;">Real-time web search</span>
+            <span class="strength-tag" style="background:rgba(167,139,250,0.1); color:#a78bfa;">Cited sources</span>
+            <span class="strength-tag" style="background:rgba(167,139,250,0.1); color:#a78bfa;">Research tasks</span>
+            <span class="strength-tag" style="background:rgba(167,139,250,0.1); color:#a78bfa;">Current events</span>
+          </div>
+        </div>
+
+        <!-- OpenRouter -->
+        <div class="provider-card">
+          <div style="display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+            <div class="provider-logo" style="background:rgba(52,211,153,0.12); color:#34d399;">⚡</div>
+            <div>
+              <div style="font-size:1rem; font-weight:700; color:#f5f5f5;">OpenRouter</div>
+              <div style="font-size:0.8rem; color:#737373; margin-top:0.2rem;">openrouter.ai · Pay-per-token aggregator</div>
+            </div>
+            <div style="margin-left:auto; text-align:right;">
+              <div style="font-size:0.75rem; color:#a3a3a3;">No subscription</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#a3e635;">Pay-per-use</div>
+            </div>
+          </div>
+          <p style="font-size:0.875rem; color:#a3a3a3; line-height:1.65; margin-bottom:0.75rem;">Not a model — an aggregator. OpenRouter gives you API access to Claude, GPT-4, Gemini, Llama, Mistral, and dozens more through a single API key, paying only for what you use. Power users and developers use it to compare models on the same task or switch providers without changing their code.</p>
+          <div>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">Access to 50+ models</span>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">No subscription needed</span>
+            <span class="strength-tag" style="background:rgba(52,211,153,0.1); color:#34d399;">For developers</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick comparison table -->
+      <h2 id="s3">Side-by-Side Comparison</h2>
+
+      <div style="overflow-x:auto; margin:1.5rem 0;">
+        <table class="compare-table" style="min-width:600px;">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Best for</th>
+              <th>Context</th>
+              <th>Sub cost</th>
+              <th>API?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-accent">Anthropic · Claude<br><span style="color:#525252;font-size:0.75rem;">Sonnet 4.6 / Opus 4.6</span></td>
+              <td>Long docs, coding, agents, writing</td>
+              <td>200K (1M beta)</td>
+              <td>$20/mo</td>
+              <td style="color:#a3e635;">Yes</td>
+            </tr>
+            <tr>
+              <td class="td-accent">OpenAI · ChatGPT<br><span style="color:#525252;font-size:0.75rem;">GPT-5.2 flagship</span></td>
+              <td>General use, image/video gen, data analysis</td>
+              <td>128K–196K</td>
+              <td>$20/mo</td>
+              <td style="color:#a3e635;">Yes</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Google · Gemini<br><span style="color:#525252;font-size:0.75rem;">Gemini 3 Pro flagship</span></td>
+              <td>Google Workspace, huge docs, multimodal</td>
+              <td>1M</td>
+              <td>$20/mo</td>
+              <td style="color:#a3e635;">Yes</td>
+            </tr>
+            <tr>
+              <td class="td-accent">xAI · Grok<br><span style="color:#525252;font-size:0.75rem;">Grok 3</span></td>
+              <td>X/Twitter content, real-time social, reasoning</td>
+              <td>128K</td>
+              <td>$30/mo</td>
+              <td style="color:#a3e635;">Yes</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Meta · Llama<br><span style="color:#525252;font-size:0.75rem;">Llama 3.3 70B</span></td>
+              <td>Privacy, local deployment, free use</td>
+              <td>128K</td>
+              <td style="color:#a3e635; font-weight:700;">Free</td>
+              <td style="color:#a3e635;">Open weights</td>
+            </tr>
+            <tr>
+              <td class="td-accent">Perplexity</td>
+              <td>Research, current events, cited answers</td>
+              <td>N/A (web)</td>
+              <td>$20/mo</td>
+              <td style="color:#a3e635;">Yes</td>
+            </tr>
+            <tr>
+              <td class="td-accent">OpenRouter</td>
+              <td>Power users, API access to all models</td>
+              <td>Varies</td>
+              <td style="color:#a3e635; font-weight:700;">Pay per use</td>
+              <td style="color:#a3e635;">Yes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE: Picker quiz -->
+      <div class="interactive-wrap">
+        <div class="interactive-header">
+          <span style="font-size:1rem;">🧭</span>
+          <span class="interactive-title">Interactive — Which AI Should I Use?</span>
+        </div>
+        <div class="interactive-body">
+          <p style="font-size:0.85rem; color:#737373; margin-bottom:1.25rem;">Answer a few questions and get a personalized recommendation.</p>
+
+          <div id="quiz-container">
+            <div id="q1" class="quiz-step">
+              <div style="font-size:0.9rem; font-weight:600; color:#f5f5f5; margin-bottom:1rem;">What's your primary use case?</div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <button class="quiz-btn" data-q="1" data-v="research">Research, fact-checking, current events</button>
+                <button class="quiz-btn" data-q="1" data-v="writing">Writing — emails, docs, content</button>
+                <button class="quiz-btn" data-q="1" data-v="coding">Coding and development</button>
+                <button class="quiz-btn" data-q="1" data-v="creative">Creative work — images, ideas, brainstorming</button>
+                <button class="quiz-btn" data-q="1" data-v="docs">Analyzing long documents or data</button>
+              </div>
+            </div>
+
+            <div id="q2" class="quiz-step" style="display:none;">
+              <div style="font-size:0.9rem; font-weight:600; color:#f5f5f5; margin-bottom:1rem;">Do you need current, up-to-date information?</div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <button class="quiz-btn" data-q="2" data-v="yes">Yes — real-time web access matters</button>
+                <button class="quiz-btn" data-q="2" data-v="no">No — training data is fine for my tasks</button>
+              </div>
+            </div>
+
+            <div id="quiz-result" style="display:none;"></div>
+
+            <div id="quiz-restart" style="display:none; margin-top:1rem;">
+              <button onclick="restartQuiz()" style="background:#1c1c1c; border:1px solid #2a2a2a; color:#a3a3a3; padding:0.4rem 1rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-family:inherit;">Start over</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <h2 id="s4">The Honest Recommendation</h2>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">If you're picking one to start</div>
+          <div class="callout-text">
+            <strong>Claude or ChatGPT Plus</strong> — Either is an excellent general-purpose choice at ~$20/mo. Claude Sonnet 4.6 excels at following complex instructions, coding, and long documents. ChatGPT Plus with GPT-5.2 has the richest ecosystem: voice, image gen (gpt-image-1.5), video gen (Sora 2), and Advanced Data Analysis all built in.<br><br>
+            <strong>If you live in Google Workspace</strong> → Gemini Advanced with Gemini 3 Pro integrates directly into Docs, Gmail, Sheets, and Meet.<br><br>
+            <strong>If privacy is critical</strong> → Run Llama locally via Ollama (Module 06 covers this in detail).<br><br>
+            <strong>If you do a lot of research</strong> → Add Perplexity as a complement to your main subscription — it searches the live web and cites every source.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">This landscape changes fast</div>
+          <div class="callout-text">Model rankings shift every few months. A model that's best for coding today might not be in six months. The practical advice: pick one, get fluent with it, then evaluate others periodically. Becoming good at prompting (Module 04) transfers across all of them.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Key Takeaways from Module 05</div>
+          <div class="callout-text">
+            <strong>1.</strong> Most people need one or two subscriptions, not six.<br>
+            <strong>2.</strong> Claude Sonnet 4.6 = coding, complex instructions, agents. ChatGPT GPT-5.2 = ecosystem, voice, image/video gen (Sora 2), data analysis. Gemini 3 Pro = Google Workspace, 1M context.<br>
+            <strong>3.</strong> Perplexity is not a replacement for Claude/ChatGPT — it's a complement for research.<br>
+            <strong>4.</strong> If privacy matters, Llama locally is free and capable.<br>
+            <strong>5.</strong> Benchmark your own tasks to pick — don't trust benchmarks alone.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">The landscape in 2026</a>
+          <a href="#s2">The major players</a>
+          <a href="#s3">Side-by-side comparison</a>
+          <a href="#s4">The honest recommendation</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~20 min read<br>
+          🟢&nbsp; Beginner<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-label">Up Next</div>
+        <a href="06-local-llms.html" style="display:block; font-size:0.85rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 06: Local LLMs →
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="04-prompt-engineering.html" class="fnav-prev">← Module 04: Prompt Engineering</a>
+      <a href="06-local-llms.html" class="fnav-next">Module 06: Local LLMs →</a>
+    </div>
+  </div>
+
+  <style>
+    .quiz-btn {
+      background: #1c1c1c; border: 1px solid #2a2a2a; color: #a3a3a3;
+      padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.875rem;
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s;
+    }
+    .quiz-btn:hover { background: #2a2a2a; color: #f5f5f5; border-color: #3a3a3a; }
+  </style>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // TOC
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Recommendation Quiz ────────────────────────────────────
+    let answers = {};
+
+    const RESULTS = {
+      research_yes:  { rec: '🟣 Perplexity', why: 'Your use case is research with current information — Perplexity is built exactly for this. It searches the web in real time and cites every source. Pair it with Claude or ChatGPT for tasks that don\'t need live web data.' },
+      research_no:   { rec: '🟣 Claude or 🟢 ChatGPT Plus', why: 'Both are excellent for research tasks using training data. Claude tends to be more thorough for long documents; ChatGPT Plus has more tools (Advanced Data Analysis, etc.).' },
+      writing_yes:   { rec: '🟢 ChatGPT Plus or 🔵 Gemini', why: 'Both have web access for up-to-date references. ChatGPT Plus integrates well with Docs via plugins; Gemini integrates natively if you use Google Workspace.' },
+      writing_no:    { rec: '🟣 Claude', why: 'Claude is widely regarded as the best model for nuanced, long-form writing. It follows style instructions reliably and produces less "AI-sounding" output than most competitors.' },
+      coding_yes:    { rec: '🟣 Claude', why: 'Claude (especially via Claude Code or Cursor/Windsurf) is the leading model for agentic coding tasks in 2026. It has a long context window, excellent instruction-following, and strong code review ability.' },
+      coding_no:     { rec: '🟣 Claude or 🟢 ChatGPT Plus', why: 'Both are strong for coding. Claude excels at large codebases; ChatGPT Plus with GPT-5.2 is also excellent. Try both on your specific stack.' },
+      creative_yes:  { rec: '🟢 ChatGPT Plus', why: 'ChatGPT Plus includes gpt-image-1.5 for image generation and Sora 2 for video, and is well-optimized for creative brainstorming. For music, check out Suno and Udio (covered in Module 09).' },
+      creative_no:   { rec: '🟢 ChatGPT Plus', why: 'ChatGPT Plus with gpt-image-1.5 built in is the easiest all-in-one for creative work. Claude is also excellent for text-based creative tasks if image generation isn\'t a priority.' },
+      docs_yes:      { rec: '🔵 Gemini 3 Pro', why: 'Gemini 3 Pro\'s 1 million token context window is genuinely unique — you can analyze an entire book, year of emails, or large codebase in one session. Nothing else comes close for truly massive documents.' },
+      docs_no:       { rec: '🟣 Claude', why: 'Claude has a 200K token context window (the second-largest) and is exceptional at document analysis, summarization, and extracting structured information from long text.' },
+    };
+
+    document.querySelectorAll('.quiz-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.q;
+        const v = btn.dataset.v;
+        answers['q' + q] = v;
+
+        if (q === '1') {
+          document.getElementById('q1').style.display = 'none';
+          document.getElementById('q2').style.display = '';
+        } else if (q === '2') {
+          document.getElementById('q2').style.display = 'none';
+          showResult();
+        }
+      });
+    });
+
+    function showResult() {
+      const key = answers.q1 + '_' + answers.q2;
+      const result = RESULTS[key] || RESULTS['writing_no'];
+      const el = document.getElementById('quiz-result');
+      el.style.display = '';
+      el.innerHTML = `
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem; border-left:4px solid #a3e635;">
+          <div style="font-size:0.7rem; color:#525252; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.5rem;">Recommendation</div>
+          <div style="font-size:1.1rem; font-weight:700; color:#f5f5f5; margin-bottom:0.75rem;">${result.rec}</div>
+          <div style="font-size:0.875rem; color:#a3a3a3; line-height:1.65;">${result.why}</div>
+        </div>`;
+      document.getElementById('quiz-restart').style.display = '';
+    }
+
+    function restartQuiz() {
+      answers = {};
+      document.getElementById('q1').style.display = '';
+      document.getElementById('q2').style.display = 'none';
+      document.getElementById('quiz-result').style.display = 'none';
+      document.getElementById('quiz-restart').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

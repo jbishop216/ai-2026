@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 11: AI at Work — AI in 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Use-case gallery */
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .usecase-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .usecase-card:hover { border-color: #3a3a3a; }
+    .uc-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+    .uc-title { font-weight: 700; color: #f5f5f5; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .uc-tools { font-size: 0.72rem; color: #525252; margin-bottom: 0.6rem; }
+    .uc-desc { font-size: 0.84rem; color: #a3a3a3; line-height: 1.6; }
+    .uc-time-save {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 0.6rem;
+      background: #0f1a0f;
+      border: 1px solid #2a3a2a;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      color: #a3e635;
+      font-weight: 600;
+    }
+
+    /* ROI table */
+    .roi-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+    }
+    .roi-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #525252;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .roi-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #1c1c1c;
+      color: #a3a3a3;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .roi-table tr:last-child td { border-bottom: none; }
+    .roi-table tr:hover td { background: #141414; }
+    .roi-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .roi-bar {
+      height: 7px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #a3e635, #4d7c0f);
+      min-width: 4px;
+    }
+    .roi-hrs { font-size: 0.8rem; color: #a3e635; font-weight: 700; white-space: nowrap; }
+
+    /* Automation tool cards */
+    .auto-tool-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    @media (max-width: 640px) { .auto-tool-row { grid-template-columns: 1fr; } }
+    .auto-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 1.1rem;
+      transition: border-color 0.2s;
+    }
+    .auto-card:hover { border-color: #3a3a3a; }
+    .ac-name { font-weight: 700; color: #f5f5f5; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .ac-sub { font-size: 0.72rem; color: #525252; margin-bottom: 0.65rem; }
+    .ac-desc { font-size: 0.82rem; color: #a3a3a3; line-height: 1.55; }
+
+    /* Interactive: Time-Saver Calculator */
+    .calc-wrap {
+      background: #0f0f0f;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.75rem 0;
+    }
+    .calc-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f5f5f5;
+      margin-bottom: 1.25rem;
+    }
+    .calc-tasks {
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .calc-task-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s;
+    }
+    .calc-task-row.task-on { border-color: #4d7c0f; }
+    .calc-checkbox {
+      width: 18px; height: 18px;
+      border-radius: 4px;
+      border: 2px solid #3a3a3a;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      transition: all 0.15s;
+    }
+    .calc-checkbox.checked { background: #a3e635; border-color: #a3e635; color: #000; }
+    .calc-task-label { flex: 1; font-size: 0.875rem; color: #a3a3a3; }
+    .calc-task-label.task-on { color: #f5f5f5; }
+    .calc-mins { font-size: 0.8rem; color: #525252; font-family: monospace; }
+    .calc-mins.task-on { color: #a3e635; }
+    .calc-result-area {
+      background: #141414;
+      border: 1px solid #2a3a2a;
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .calc-result-label { font-size: 0.78rem; color: #525252; }
+    .calc-result-big { font-size: 1.8rem; font-weight: 900; color: #a3e635; line-height: 1; }
+    .calc-result-unit { font-size: 0.8rem; color: #4d7c0f; }
+    .calc-divider { width: 1px; height: 40px; background: #2a2a2a; }
+    .calc-per-year { font-size: 0.82rem; color: #a3a3a3; line-height: 1.55; }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">← Back to Hub</a>
+      <span class="site-brand">AI IN 2026</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding-top: 56px;">
+    <div class="module-header">
+      <p class="module-eyebrow">Module 11 · Beginner to Intermediate · 20 min</p>
+      <h1 class="module-title">AI at Work: Practical Automation</h1>
+      <p class="module-intro">AI's biggest near-term ROI isn't writing code or generating images — it's the boring stuff: summarizing meetings, drafting emails, cleaning data, and building small automations that used to require a developer. This module is about those wins.</p>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div id="video-section" style="background:#0d0d0d; border-bottom: 1px solid #2a2a2a; padding: 2rem 1.5rem;">
+    <div style="max-width:900px; margin:0 auto;">
+      <!-- VIDEO: Module 11 — AI at Work
+           Replace VIDEO_ID with the YouTube ID when ready -->
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Video coming soon</div>
+          <div class="vp-hint">Search: "AI productivity tools 2026" · "AI automation for non-developers"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <article class="prose" id="article">
+
+      <!-- ── SECTION 1 ── -->
+      <h2 id="s1">The Unglamorous ROI</h2>
+      <p>The demos everyone sees online — AI painting like Rembrandt, writing entire novels, coding apps from scratch — are real, but they're not where most people get their time back. The real ROI is quieter:</p>
+
+      <ul style="margin: 1rem 0 1.5rem; padding-left: 1.25rem; color: #a3a3a3; line-height: 2.1; font-size: 0.9rem;">
+        <li>A 60-minute meeting becomes a 3-minute summary with action items</li>
+        <li>A 200-email inbox becomes a sorted, prioritised list with drafts ready</li>
+        <li>A messy CSV becomes a clean dataset without writing a single line of code</li>
+        <li>A recurring 90-minute weekly report becomes a 10-minute review of an auto-generated draft</li>
+      </ul>
+
+      <p>None of this requires a developer, an API, or a subscription beyond a basic AI plan. It requires knowing what to ask and which tool to use. That's what this module covers.</p>
+
+      <!-- ── SECTION 2 ── -->
+      <h2 id="s2">Documents and Spreadsheets</h2>
+      <p>Every major office suite now has AI baked in. The interface differs but the capability is similar: summarise, draft, rewrite, extract, and analyse — directly inside the document.</p>
+
+      <div class="usecase-grid">
+        <div class="usecase-card">
+          <div class="uc-icon">📝</div>
+          <div class="uc-title">Microsoft Copilot in Word</div>
+          <div class="uc-tools">Microsoft 365 Copilot — $30/user/mo (business)</div>
+          <div class="uc-desc">Summarise long documents, rewrite sections in different tones, draft from bullet points, and extract key facts into a table. Works inside Word, Outlook, PowerPoint, and Teams simultaneously.</div>
+          <div class="uc-time-save">⚡ Best for Office-heavy teams</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">📊</div>
+          <div class="uc-title">Gemini in Google Workspace</div>
+          <div class="uc-tools">Google One AI Premium — ~$20/mo</div>
+          <div class="uc-desc">Drafts in Docs, summarises threads in Gmail, generates Slides from an outline, and analyses data in Sheets. Deep integration with Drive search — ask Gemini questions about files you haven't opened in months.</div>
+          <div class="uc-time-save">⚡ Best for Google-native workflows</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🤖</div>
+          <div class="uc-title">Claude in Documents</div>
+          <div class="uc-tools">Claude.ai Pro — ~$20/mo · Upload any file</div>
+          <div class="uc-desc">Upload a PDF, Word doc, spreadsheet, or image and ask questions about it. Summarise a 200-page report, extract all the numbers from a contract, or compare two documents side-by-side. No native editor integration — but more flexible than either Copilot or Gemini for ad-hoc analysis.</div>
+          <div class="uc-time-save">⚡ Best for one-off deep analysis</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🔢</div>
+          <div class="uc-title">ChatGPT Advanced Data Analysis</div>
+          <div class="uc-tools">ChatGPT Plus — ~$20/mo</div>
+          <div class="uc-desc">Upload a CSV or spreadsheet and ask it to clean the data, generate charts, run statistical analysis, and export results — without writing any code. GPT-5.2 writes and executes Python in a sandbox on your behalf. The output includes charts you can download.</div>
+          <div class="uc-time-save">⚡ Best for data without coding</div>
+        </div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <div class="callout-title">The "paste and ask" pattern</div>
+          <div class="callout-text">For documents you don't have in an integrated tool: copy the text, paste it into Claude or ChatGPT, and ask your question. Works for any document under ~50 pages. For longer documents, use the file upload feature in Claude (200K context) or ChatGPT.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 3 ── -->
+      <h2 id="s3">Email and Communication</h2>
+      <p>Email is where most knowledge workers spend 2–3 hours a day. AI can compress that dramatically — not by replacing human judgment, but by handling the mechanical parts: reading, categorising, drafting, and following up.</p>
+
+      <div style="display: grid; gap: 0.75rem; margin: 1.5rem 0;">
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.1rem; flex-shrink:0;">📥</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem; font-size:0.9rem;">Triage and summarise</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Paste your inbox into Claude or GPT-5.2 and ask: "Which of these need a response today, which can wait, and which can be archived?" You'll get a prioritised list in 10 seconds. Copilot and Gemini do this inside the email client automatically.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.1rem; flex-shrink:0;">✍️</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem; font-size:0.9rem;">Draft replies</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Paste a received email and say "Draft a polite reply declining this meeting but suggesting async instead." Or "Reply agreeing to the proposal but flagging the timeline concern." AI writes the draft; you review, adjust tone, and send. Saves 5–8 minutes per substantive email.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.1rem; flex-shrink:0;">🔄</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem; font-size:0.9rem;">Rewrite for tone</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">"Make this more concise." "Make this more diplomatic." "Make this sound less passive-aggressive." This is one of the most underrated use cases — catching and adjusting tone before you hit send is genuinely valuable.</div>
+          </div>
+        </div>
+        <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start;">
+          <div style="color:#a3e635; font-size:1.1rem; flex-shrink:0;">📋</div>
+          <div>
+            <div style="font-weight:700; color:#f5f5f5; margin-bottom:0.25rem; font-size:0.9rem;">Thread summaries</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Paste a long email thread and ask: "What's been decided, what's still open, and what do I need to respond to?" Instantly understand a 40-message thread you've been CC'd on without reading every reply.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4 ── -->
+      <h2 id="s4">Meetings: Transcription and Summarisation</h2>
+      <p>The meeting-to-summary pipeline is now almost fully automatable. These tools join your call, transcribe in real time, identify speakers, and produce a structured summary with action items — automatically, without any manual effort.</p>
+
+      <div class="auto-tool-row">
+        <div class="auto-card">
+          <div class="ac-name">Otter.ai</div>
+          <div class="ac-sub">Free tier · Pro ~$17/mo</div>
+          <div class="ac-desc">Real-time transcription with speaker identification. Integrates with Zoom, Google Meet, and Teams. Auto-generates summaries with action items. The free plan covers most individual users.</div>
+        </div>
+        <div class="auto-card">
+          <div class="ac-name">Fireflies.ai</div>
+          <div class="ac-sub">Free tier · Business ~$19/mo per seat</div>
+          <div class="ac-desc">Joins calls as a "bot" participant, records and transcribes, then generates searchable transcripts and AI summaries. Better team features than Otter — searchable across all your past meetings.</div>
+        </div>
+        <div class="auto-card">
+          <div class="ac-name">Zoom AI Companion</div>
+          <div class="ac-sub">Included with paid Zoom plans</div>
+          <div class="ac-desc">Built into Zoom — no extra tool to install. Generates meeting summaries, action items, and next steps automatically. Can also answer "what did we decide about X?" questions after the call.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <div class="callout-title">Tell people when a bot is recording</div>
+          <div class="callout-text">In many jurisdictions, recording a call without all parties' consent is illegal. Most tools send a join notification — don't disable it. When in doubt, announce at the start: "I'm using an AI transcription tool today." Most people appreciate getting the summary anyway.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <h2 id="s5">No-Code Automation: Zapier, Make, and n8n</h2>
+      <p>Before AI, connecting two apps required a developer or a lot of patience with a visual flow builder. In 2026, you describe what you want in plain English and the AI builds the automation for you.</p>
+
+      <div class="auto-tool-row">
+        <div class="auto-card">
+          <div class="ac-name">Zapier AI</div>
+          <div class="ac-sub">Free tier · Starter $20/mo</div>
+          <div class="ac-desc">The most beginner-friendly. 7,000+ app integrations. Describe your automation in plain English: "When a new row is added to this Google Sheet, send a Slack message and create a Notion page." Zapier builds the flow.</div>
+        </div>
+        <div class="auto-card">
+          <div class="ac-name">Make (formerly Integromat)</div>
+          <div class="ac-sub">Free tier · Core $9/mo</div>
+          <div class="ac-desc">More powerful than Zapier, better at complex multi-step flows. Visual flow builder with branching, loops, and error handling. AI assistant helps build and debug flows. Steeper learning curve but cheaper at scale.</div>
+        </div>
+        <div class="auto-card">
+          <div class="ac-name">n8n</div>
+          <div class="ac-sub">Self-hosted free · Cloud from $20/mo</div>
+          <div class="ac-desc">Open-source and self-hostable — your data never leaves your server. More technical than Zapier or Make, but worth it for privacy-sensitive automations. Native AI nodes for calling LLMs and processing their output in workflows.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">🔍</span>
+        <div class="callout-body">
+          <div class="callout-title">What to automate first</div>
+          <div class="callout-text">Look for tasks that are: (1) repetitive, (2) triggered by an event (new email, new row, new form submission), and (3) have a clear output. "When a contact fills out our web form, add them to HubSpot, send a welcome email, and create a Trello card" is a perfect automation candidate.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 6 ── -->
+      <h2 id="s6">Data Analysis Without Writing Code</h2>
+      <p>One of the most powerful and underused features in modern AI tools: upload a messy dataset and ask questions about it in plain English.</p>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:1.25rem 1.5rem; margin:1.5rem 0;">
+        <div style="font-size:0.8rem; font-weight:700; color:#525252; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.85rem;">Example: Sales data analysis without code</div>
+        <div style="display: grid; gap: 0.6rem;">
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="background:#1c1c1c; border-radius:5px; padding:2px 8px; font-size:0.72rem; color:#a3e635; font-weight:600; flex-shrink:0; margin-top:1px;">You</div>
+            <div style="font-size:0.84rem; color:#f5f5f5; line-height:1.6;">Here's our Q1 sales CSV. Which product lines had the highest margin? Are there any regional patterns? Flag anything that looks like an outlier.</div>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="background:#1c1c1c; border-radius:5px; padding:2px 8px; font-size:0.72rem; color:#60a5fa; font-weight:600; flex-shrink:0; margin-top:1px;">AI</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">Analysed 847 rows. Top margin: Enterprise Hardware (43%). Southeast region is 22% above average — possibly seasonal. Three outlier transactions in week 7 from a single account worth investigating...</div>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="background:#1c1c1c; border-radius:5px; padding:2px 8px; font-size:0.72rem; color:#a3e635; font-weight:600; flex-shrink:0; margin-top:1px;">You</div>
+            <div style="font-size:0.84rem; color:#f5f5f5; line-height:1.6;">Make me a bar chart of margin by product line and export the outliers to a new CSV.</div>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+            <div style="background:#1c1c1c; border-radius:5px; padding:2px 8px; font-size:0.72rem; color:#60a5fa; font-weight:600; flex-shrink:0; margin-top:1px;">AI</div>
+            <div style="font-size:0.84rem; color:#a3a3a3; line-height:1.6;">[Chart generated] [outliers.csv ready for download]</div>
+          </div>
+        </div>
+      </div>
+
+      <p>This workflow — which previously required a data analyst or someone comfortable in Python/Excel pivot tables — is now accessible to anyone with a spreadsheet and a $20/month AI subscription.</p>
+
+      <!-- ── SECTION 7 ── -->
+      <h2 id="s7">AI in CRMs and Support Workflows</h2>
+      <p>Beyond the general-purpose tools, AI is being woven into the specific software where work actually happens.</p>
+
+      <div class="usecase-grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+        <div class="usecase-card">
+          <div class="uc-icon">🤝</div>
+          <div class="uc-title">CRM (Salesforce, HubSpot)</div>
+          <div class="uc-desc">AI summarises deal history before a call, drafts follow-up emails from call notes, predicts deal close probability, and suggests next best actions. Salesforce Einstein and HubSpot's Breeze AI handle this natively.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🎧</div>
+          <div class="uc-title">Support (Zendesk, Intercom)</div>
+          <div class="uc-desc">AI triages tickets by urgency and topic, suggests responses based on your knowledge base, and resolves common queries automatically. Human agents handle escalations; AI handles volume.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">📅</div>
+          <div class="uc-title">Calendar and Scheduling</div>
+          <div class="uc-desc">Tools like Reclaim.ai and Motion use AI to automatically schedule focus time, protect deep-work blocks, and reschedule tasks when meetings move. Reduces calendar Tetris to near zero.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🔍</div>
+          <div class="uc-title">Research and Knowledge</div>
+          <div class="uc-desc">NotebookLM (Google) lets you upload your own documents and then ask questions across all of them. Perplexity handles real-time web research. Together they replace most "go read this and summarise it" tasks.</div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 8 — Interactive ── -->
+      <h2 id="s8">Your Weekly Time Savings: Calculator</h2>
+      <p>Check off the tasks you currently do manually. See how many hours per week AI could realistically give back.</p>
+
+      <div class="calc-wrap">
+        <div class="calc-title">⏱ Weekly Time Savings Estimator</div>
+        <div class="calc-tasks" id="calc-tasks">
+          <!-- Tasks injected by JS -->
+        </div>
+        <div class="calc-result-area">
+          <div>
+            <div class="calc-result-label">Time saved per week</div>
+            <div class="calc-result-big" id="calc-hrs">0</div>
+            <div class="calc-result-unit">hours</div>
+          </div>
+          <div class="calc-divider"></div>
+          <div class="calc-per-year" id="calc-extra"></div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 9 ── -->
+      <h2 id="s9">Where AI Saves the Most Time per Week</h2>
+      <p>Based on reported usage patterns in 2025–2026, these are the highest-ROI use cases ranked by realistic weekly time savings for a typical knowledge worker:</p>
+
+      <div style="background:#141414; border:1px solid #2a2a2a; border-radius:10px; overflow:hidden; margin:1.5rem 0;">
+        <table class="roi-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>AI Approach</th>
+              <th style="min-width:140px;">Weekly Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Meeting summaries &amp; notes</td>
+              <td>Otter.ai, Fireflies, Zoom AI — auto-transcribe and summarise</td>
+              <td><div class="roi-bar-wrap"><div class="roi-bar" style="width:90px;"></div><span class="roi-hrs">2–4 hrs</span></div></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Email drafting &amp; triage</td>
+              <td>Claude, Copilot in Outlook, Gemini in Gmail</td>
+              <td><div class="roi-bar-wrap"><div class="roi-bar" style="width:75px;"></div><span class="roi-hrs">2–3 hrs</span></div></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">First-draft documents &amp; reports</td>
+              <td>Claude, GPT-5.2, Copilot in Word/Docs</td>
+              <td><div class="roi-bar-wrap"><div class="roi-bar" style="width:65px;"></div><span class="roi-hrs">1–3 hrs</span></div></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Data analysis &amp; reporting</td>
+              <td>ChatGPT Advanced Data Analysis, Claude with files</td>
+              <td><div class="roi-bar-wrap"><div class="roi-bar" style="width:60px;"></div><span class="roi-hrs">1–2 hrs</span></div></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Research and summarisation</td>
+              <td>Perplexity, NotebookLM, Claude with documents</td>
+              <td><div class="roi-bar-wrap"><div class="roi-bar" style="width:55px;"></div><span class="roi-hrs">1–2 hrs</span></div></td>
+            </tr>
+            <tr>
+              <td style="color:#f5f5f5; font-weight:600;">Recurring workflow automation</td>
+              <td>Zapier AI, Make, n8n — build-once, run-forever</td>
+              <td><div class="roi-bar-wrap"><div class="roi-bar" style="width:45px;"></div><span class="roi-hrs">1–3 hrs</span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-check">
+        <span class="callout-icon">📋</span>
+        <div class="callout-body">
+          <div class="callout-title">Where to Start</div>
+          <div class="callout-text">
+            <strong>This week:</strong> Pick the single most repetitive task in your week. Try doing it with AI assistance. Track how long it takes compared to normal.<br>
+            <strong>This month:</strong> Set up one automation that saves you time on a recurring trigger (new form submission, new email from a specific sender, weekly report).<br>
+            <strong>This quarter:</strong> Share what's working with your team. The biggest productivity gains are collective, not individual.
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-label">In This Module</div>
+        <nav class="sidebar-nav" id="toc">
+          <a href="#s1">The unglamorous ROI</a>
+          <a href="#s2">Documents &amp; spreadsheets</a>
+          <a href="#s3">Email &amp; communication</a>
+          <a href="#s4">Meetings</a>
+          <a href="#s5">No-code automation</a>
+          <a href="#s6">Data analysis</a>
+          <a href="#s7">CRMs &amp; support</a>
+          <a href="#s8">Time savings calculator</a>
+          <a href="#s9">Highest-ROI tasks</a>
+        </nav>
+        <hr style="border:none;border-top:1px solid #2a2a2a;margin:1rem 0;">
+        <div class="sidebar-meta">
+          ⏱&nbsp; ~20 min read<br>
+          🟡&nbsp; Beginner–Intermediate<br>
+          📄&nbsp; Article + Interactive
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Tools Covered</div>
+        <div style="font-size:0.82rem; color:#a3a3a3; line-height:2;">
+          Microsoft Copilot<br>
+          Gemini in Workspace<br>
+          ChatGPT Adv. Analysis<br>
+          Otter.ai · Fireflies<br>
+          Zapier AI · Make · n8n<br>
+          NotebookLM · Perplexity<br>
+          Reclaim.ai · Motion
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top:0;">
+        <div class="sidebar-label">Prev / Next</div>
+        <a href="10c-vscode-and-dev-environment.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; margin-bottom:0.5rem; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          ← Module 10c: VS Code &amp; Dev Env
+        </a>
+        <a href="12-safety-and-validation.html" style="display:block; font-size:0.82rem; color:#a3a3a3; line-height:1.5; transition:color 0.15s;" onmouseover="this.style.color='#a3e635'" onmouseout="this.style.color='#a3a3a3'">
+          Module 12: Safety &amp; Validation →
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- /content-wrap -->
+
+  <!-- FOOTER NAV -->
+  <div class="module-footer-nav">
+    <div class="inner">
+      <a href="10c-vscode-and-dev-environment.html" class="fnav-prev">← Module 10c: VS Code &amp; Dev Environment</a>
+      <a href="12-safety-and-validation.html" class="fnav-next">Module 12: Safety &amp; Validation →</a>
+    </div>
+  </div>
+
+  <script>
+    // ── Progress bar ──
+    window.addEventListener('scroll', () => {
+      const st = document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('progress-bar').style.width = (dh > 0 ? (st / dh) * 100 : 0) + '%';
+    });
+
+    // ── Sidebar TOC active highlight ──
+    const sections = document.querySelectorAll('article h2[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+
+    // ── Time Savings Calculator ──
+    const TASKS = [
+      { label: 'Writing meeting notes / summaries',       mins: 60 },
+      { label: 'Drafting and replying to emails',          mins: 45 },
+      { label: 'First drafts of reports or documents',     mins: 90 },
+      { label: 'Researching a topic for a presentation',   mins: 60 },
+      { label: 'Cleaning or analysing a spreadsheet',      mins: 60 },
+      { label: 'Reformatting or rewriting existing content',mins: 30 },
+      { label: 'Preparing talking points before a meeting', mins: 20 },
+      { label: 'Answering repetitive internal questions',   mins: 30 },
+      { label: 'Creating first-draft slide decks',          mins: 75 },
+      { label: 'Sorting and prioritising a long inbox',     mins: 30 },
+    ];
+
+    // Assume AI cuts time by ~70%
+    const AI_SAVING_PCT = 0.70;
+
+    const container = document.getElementById('calc-tasks');
+    const checked = new Set();
+
+    function render() {
+      container.innerHTML = '';
+      TASKS.forEach((task, i) => {
+        const on = checked.has(i);
+        const row = document.createElement('div');
+        row.className = 'calc-task-row' + (on ? ' task-on' : '');
+        row.onclick = () => { on ? checked.delete(i) : checked.add(i); updateCalc(); };
+        row.innerHTML = `
+          <div class="calc-checkbox ${on ? 'checked' : ''}">${on ? '✓' : ''}</div>
+          <div class="calc-task-label ${on ? 'task-on' : ''}">${task.label}</div>
+          <div class="calc-mins ${on ? 'task-on' : ''}">~${task.mins} min/wk manual</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateCalc() {
+      render();
+      let totalMins = 0;
+      checked.forEach(i => totalMins += TASKS[i].mins);
+      const savedMins = Math.round(totalMins * AI_SAVING_PCT);
+      const savedHrs = (savedMins / 60).toFixed(1);
+      const perYear = Math.round((savedMins / 60) * 50); // 50 working weeks
+      document.getElementById('calc-hrs').textContent = savedHrs;
+      const extra = document.getElementById('calc-extra');
+      if (savedMins === 0) {
+        extra.textContent = 'Check tasks above to see your estimate.';
+        extra.style.color = '#525252';
+      } else {
+        extra.innerHTML = `That's roughly <strong style="color:#f5f5f5;">${perYear} hours per year</strong> — ${Math.round(perYear / 8)} full work days returned to you.<br><span style="font-size:0.76rem; color:#525252;">Estimate assumes ~70% reduction in task time with AI assistance.</span>`;
+        extra.style.color = '#a3a3a3';
+      }
+    }
+
+    updateCalc();
+  </script>
+
+</body>
+</html>
